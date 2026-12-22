@@ -1,4 +1,4 @@
-// AIMERS • Course content v2 • Replace the contents of src/App.jsx with this entire file.
+// AIMERS • Single login v3 • Replace the contents of src/App.jsx with this entire file.
 // The existing src/supabase.js must export the named client "supabase".
 import React, { useEffect, useState, useRef } from "react";
 
@@ -84,7 +84,7 @@ function Login({ client, status, error, user, go, retry, signOut }) {
   return <form className="box login" onSubmit={submit}>
     <small><span className="mark"/> Member access</small>
     <h2>Sign in to AIMERS</h2>
-    <p>Use the account issued by your academy.</p>
+    <p>Use the account issued by your academy. Signing in here ends your previous AIMERS login.</p>
     <label>Email ID<input autoCapitalize="none" autoCorrect="off" spellCheck="false" type="email" placeholder="you@example.com" autoComplete="username" name="email" required/></label>
     <label>Password<input type="password" name="password" placeholder="Your password" autoComplete="current-password" required/></label>
     <Note error>{message}</Note>
@@ -636,6 +636,7 @@ export default function App() {
   const [warning,setWarning] = useState("");
   const [retry,setRetry] = useState(0);
   const current = useRef(null);
+  const authRevision=useRef(0);
   const signedIn = !!(client && user && profile?.is_active && profile.id === user.id && status === "ready");
   const loginArea = useRef(null);
   function go(target) {
@@ -665,8 +666,10 @@ export default function App() {
       subscription=db.auth.onAuthStateChange((event,session)=>{
         if(!alive) return;
         clearTimeout(timeout);
+        authRevision.current++;
         const u=session?.user;
         if (!u) {
+          if(event==="SIGNED_OUT" && current.current) setWarning("This login has ended. Sign in again to continue.");
           current.current=null;setUser(null);setProfile(null);setError("");setStatus("guest");
           if(event==="SIGNED_OUT") setPage("Home");
         } else if (current.current!==u.id) {
@@ -680,40 +683,104 @@ export default function App() {
   },[]);
   useEffect(()=>{
     if(!client || !user) return;
-    let live=true, busy=false, first=true;
-    async function verify(){
-      if(!live || busy || current.current!==user.id) return;
+    let live=true, busy=false, first=true, lastProfileCheck=0;
+    let timeout, pending=false;
+    const active=()=>live && current.current===user.id;
+    function stop(){
+      live=false;
+      clearTimeout(timeout);
+      setProfile(null);
+      setPage("Home");
+      window.scrollTo(0,0);
+    }
+    function pause(message){
+      if(!active()) return;
+      stop();
+      setStatus("error");
+      setError(message);
+    }
+    async function endLogin(){
+      if(!active()) return;
+      stop();
+      current.current=null;
+      setUser(null);setError("");setStatus("leaving");
+      setWarning("This login has ended. If you signed in on another browser or device, continue there. You can also sign in again here.");
+      // Only clear this browser's login. A global sign-out would end the new one.
+      try { await client.auth.signOut({scope:"local"}); } catch { /* Access stays closed. */ }
+      finally { if(!current.current) setStatus("guest"); }
+    }
+    async function verify(force=false){
+      if(!active() || (document.hidden && !first)) return;
+      if(busy){if(force)pending=true;return;}
       busy=true;
-      const delay = setTimeout(()=>{
-        if(live && current.current===user.id && first) {
-          setError("Profile check timed out. Retry your connection.");setStatus("error");setPage("Home");
-        }
-      },15000);
+      const revision=authRevision.current;
+      const relevant=()=>active() && revision===authRevision.current;
+      timeout=setTimeout(()=>pause("Login check timed out. Reconnect and tap Retry."),12000);
       try{
+        const {data:allowed,error:failure}=await client.rpc("aimers_login_current_v3");
+        if(!relevant()) return;
+        if(failure) {
+          if(failure.code==="PGRST202" || failure.code==="42883")
+            return pause("The AIMERS login update is missing. Ask the admin to run the single-login SQL setup, then tap Retry.");
+          if(failure.code==="PGRST301" || failure.code==="PGRST303") return await endLogin();
+          throw failure;
+        }
+        if(allowed===false) return await endLogin();
+        if(allowed!==true) return pause("Could not verify this login. Check your connection and tap Retry.");
         if(first){
           const {data, error:e}=await client.auth.getUser();
-          if(e || data?.user?.id!==user.id) throw new Error("Check session");
+          if(!relevant()) return;
+          if(e || data?.user?.id!==user.id) {
+            if(e?.status===401 || e?.status===403 || e?.code==="session_not_found") return await endLogin();
+            throw e || new Error("Check session");
+          }
         }
+        if(!first && !force && Date.now()-lastProfileCheck<60000) return;
         const {data:p,error:e}=await client.from("profiles").select("id,full_name,role,is_active").eq("id",user.id).maybeSingle();
-        if(!live || current.current!==user.id) return;
+        if(!relevant()) return;
         if(e) throw e;
+        if(!p){
+          // A second browser might have signed in between the two requests.
+          const recheck=await client.rpc("aimers_login_current_v3");
+          if(!relevant()) return;
+          if(recheck.error) throw recheck.error;
+          if(recheck.data===false) return await endLogin();
+        }
         if(!p || !p.is_active || !["admin","student"].includes(p.role)){
-          setProfile(null);setStatus("blocked");setPage("Home");
+          stop();setStatus("blocked");
           setError(!p ? "Profile missing or inaccessible. Ask your administrator to check the profile trigger and permissions." : "Account inactive. Contact AIMERS.");
           return;
         }
+        lastProfileCheck=Date.now();
         setError("");setProfile(p);setStatus("ready");
-        if(first) {setPage("Dashboard");window.scrollTo(0,0);first=false;}
-      } catch(e){
-        if(live && current.current===user.id){setProfile(null);setError(problem(e));setStatus("error");setPage("Home");}
-      } finally{clearTimeout(delay);busy=false;}
+        if(first){setPage("Dashboard");window.scrollTo(0,0);first=false;}
+      }catch(e){
+        if(relevant()) pause(e?.code==="42501" ? "Login permission check failed. Ask your administrator to check the AIMERS setup." :
+          "We couldn't verify this login. Check your internet and tap Retry.");
+      }finally{
+        clearTimeout(timeout);
+        busy=false;
+        if(active() && (pending || revision!==authRevision.current)){
+          pending=false;
+          setTimeout(()=>verify(true),0);
+        }
+      }
     }
+    function onFocus(){if(!document.hidden)verify(true);}
+    function offline(){pause("You are offline. Reconnect and tap Retry to continue.");}
     verify();
-    function onFocus(){if(!document.hidden) verify();}
+    const timer=setInterval(()=>verify(),10000);
     window.addEventListener("focus",onFocus);
+    window.addEventListener("pageshow",onFocus);
+    window.addEventListener("offline",offline);
     document.addEventListener("visibilitychange",onFocus);
-    const id=setInterval(onFocus,60000);
-    return ()=>{live=false;clearInterval(id);window.removeEventListener("focus",onFocus);document.removeEventListener("visibilitychange",onFocus);};
+    return ()=>{
+      live=false;clearTimeout(timeout);clearInterval(timer);
+      window.removeEventListener("focus",onFocus);
+      window.removeEventListener("pageshow",onFocus);
+      window.removeEventListener("offline",offline);
+      document.removeEventListener("visibilitychange",onFocus);
+    };
   },[client,user,retry]);
 
   async function signOut() {
