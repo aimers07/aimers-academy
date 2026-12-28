@@ -1,96 +1,324 @@
-// AIMERS • Single login v3 • Replace the contents of src/App.jsx with this entire file.
-// The existing src/supabase.js must export the named client "supabase".
+// AIMERS 6 • Admin + AnonMP4 • requires the combined AIMERS6 SQL.
 import React, { useEffect, useState, useRef } from "react";
 
-const preview = /(^|\.)github\.io$/i.test(location.hostname) ||
-  (location.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(location.hostname));
+const preview =
+  /(^|\.)github\.io$/i.test(location.hostname) ||
+  (location.protocol !== "https:" &&
+    !["localhost", "127.0.0.1"].includes(location.hostname));
 
-const samples = [
-  ["Mathematics", "School", "Class 9–12", "Free", "∑"],
-  ["Science", "School", "Class 9–12", "Free", "λ"],
-  ["Biology", "School", "Class 11–12", "Free", "β"],
-  ["Physics Masterclass", "Competitive", "JEE preparation", "Paid", "φ"],
-  ["Chemistry Complete", "Competitive", "JEE / NEET", "Paid", "H₂"],
-  ["Reasoning & Aptitude", "Competitive", "Exam preparation", "Paid", "∞"]
-];
-
+import {
+  Inbox,
+  BookOpen,
+  KeyRound,
+  GraduationCap,
+  History,
+  Send,
+  ShieldCheck,
+  LayoutGrid,
+  RefreshCw,
+  Search,
+  Plus,
+  Check,
+  Download,
+  UserPlus,
+  X,
+} from "lucide-react";
 const quiz = [
-  ["What is 12 × 8?", ["86", "96", "108", "88"], 1, "10 × 8 is 80. Add 2 × 8 to get 96."],
-  ["What is the chemical symbol for oxygen?", ["Ox", "O", "Og", "On"], 1, "O is the element. O₂ is a molecule with two oxygen atoms."],
-  ["Which planet is called the Red Planet?", ["Venus", "Jupiter", "Mars", "Saturn"], 2, "Iron oxides give the surface of Mars its red colour."]
+  [
+    "What is 12 × 8?",
+    ["86", "96", "108", "88"],
+    1,
+    "10 × 8 is 80. Add 2 × 8 to get 96.",
+  ],
+  [
+    "What is the chemical symbol for oxygen?",
+    ["Ox", "O", "Og", "On"],
+    1,
+    "O is the element. O₂ is a molecule with two oxygen atoms.",
+  ],
+  [
+    "Which planet is called the Red Planet?",
+    ["Venus", "Jupiter", "Mars", "Saturn"],
+    2,
+    "Iron oxides give the surface of Mars its red colour.",
+  ],
 ];
 
 function Wordmark() {
-  return <span className="wordmark">
-    <svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
-      <path fill="currentColor" d="M0 36 18 2h8l-5 10-12 24Zm13 0 4-8h11l-6-12 5-9 15 29h-9l-1-2H19l-1 2Z"/>
-    </svg>AIMERS</span>;
+  return (
+    <span className="wordmark">
+      <svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M0 36 18 2h8l-5 10-12 24Zm13 0 4-8h11l-6-12 5-9 15 29h-9l-1-2H19l-1 2Z"
+        />
+      </svg>
+      AIMERS
+    </span>
+  );
 }
 function Orbit() {
-  return <svg className="orbit" viewBox="0 0 485 150" fill="none" aria-hidden="true">
-    <defs><pattern id="amgrid" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r=".95" fill="currentColor" opacity=".26"/>
-    </pattern></defs>
-    <rect width="485" height="150" fill="url(#amgrid)" />
-    <g stroke="currentColor" strokeWidth="1.2" opacity=".55">
-      <path d="M0 122H477M57 17V144M170 44V136M289 129V58M417 15V137" strokeDasharray="3 5"/>
-      <path d="m52 117 10 10m0-10-10 10m232-10 10 10m0-10-10 10"/>
-      <circle cx="417" cy="49" r="38"/><circle cx="417" cy="49" r="25"/>
-    </g>
-    <path d="M2 131C79 124 75 38 168 47S290 143 417 49L478 6" stroke="var(--hi)" strokeWidth="2.5"/>
-    <circle cx="168" cy="47" r="5" fill="var(--hi)"/><circle cx="417" cy="49" r="6" fill="var(--hi)"/>
-    <path d="m458 8 20-2-8 18" strokeWidth="2.5" stroke="var(--hi)"/>
-  </svg>;
+  return (
+    <svg className="orbit" viewBox="0 0 485 150" fill="none" aria-hidden="true">
+      <defs>
+        <pattern
+          id="amgrid"
+          width="16"
+          height="16"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle cx="2" cy="2" r=".95" fill="currentColor" opacity=".26" />
+        </pattern>
+      </defs>
+      <rect width="485" height="150" fill="url(#amgrid)" />
+      <g stroke="currentColor" strokeWidth="1.2" opacity=".55">
+        <path
+          d="M0 122H477M57 17V144M170 44V136M289 129V58M417 15V137"
+          strokeDasharray="3 5"
+        />
+        <path d="m52 117 10 10m0-10-10 10m232-10 10 10m0-10-10 10" />
+        <circle cx="417" cy="49" r="38" />
+        <circle cx="417" cy="49" r="25" />
+      </g>
+      <path
+        d="M2 131C79 124 75 38 168 47S290 143 417 49L478 6"
+        stroke="var(--hi)"
+        strokeWidth="2.5"
+      />
+      <circle cx="168" cy="47" r="5" fill="var(--hi)" />
+      <circle cx="417" cy="49" r="6" fill="var(--hi)" />
+      <path d="m458 8 20-2-8 18" strokeWidth="2.5" stroke="var(--hi)" />
+    </svg>
+  );
 }
 function Note({ children, error = false }) {
   if (!children) return null;
-  return <p className={error ? "message bad" : "message"} role={error ? "alert" : "status"}>{children}</p>;
+  return (
+    <p
+      className={error ? "message bad" : "message"}
+      role={error ? "alert" : "status"}
+    >
+      {children}
+    </p>
+  );
 }
+const googleEnabled = import.meta.env.VITE_AIMERS_GOOGLE === "true";
 function Login({ client, status, error, user, go, retry, signOut }) {
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  async function submit(e) {
+  const [register, toggle] = useState(false),
+    [busy, setBusy] = useState(false),
+    [message, say] = useState(""),
+    [fail, warn] = useState("");
+  async function submit(e, google = false) {
     e.preventDefault();
-    if (!client || preview || busy) return;
-    const form = new FormData(e.currentTarget);
-    setBusy(true); setMessage("");
+    if (!client || busy || preview) return;
+    const form = google ? null : new FormData(e.currentTarget);
+    setBusy(true);
+    say("");
+    warn("");
     try {
-      const result = await client.auth.signInWithPassword({
-        email: String(form.get("email")).trim(), password: String(form.get("password"))
-      });
-      if (result.error) {
-        setMessage(result.error.code === "email_not_confirmed" ? "Confirm your email before signing in."
-          : result.error.status === 429 ? "Too many attempts. Please wait and try again."
-          : result.error.status === 400 ? "Check your email and password, or contact AIMERS."
-          : "Sign-in failed. Check your connection and Supabase settings.");
+      const returnTo = location.origin + location.pathname;
+      if (google) {
+        const { error: err } = await client.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: returnTo },
+        });
+        if (err) throw err;
+        return;
       }
-    } catch { setMessage("Could not reach the login service. Try again."); }
-    finally { setBusy(false); }
+      const account = {
+        email: form.get("email").trim(),
+        password: form.get("password"),
+      };
+      const name = String(form.get("name") || "").trim();
+      if (register && !name) return warn("Enter your full name.");
+      const { error: err, data } = register
+        ? await client.auth.signUp({
+            ...account,
+            options: { data: { full_name: name }, emailRedirectTo: returnTo },
+          })
+        : await client.auth.signInWithPassword(account);
+      if (err) throw err;
+      if (register && !data.session) {
+        toggle(false);
+        say(
+          "Check your email to confirm registration. If you already have an account, sign in.",
+        );
+      }
+    } catch (err) {
+      warn(
+        err.status === 429
+          ? "Too many attempts. Please try again later."
+          : err.code === "email_not_confirmed"
+            ? "Confirm your email first."
+            : err.code === "weak_password"
+              ? "Use a stronger password."
+              : err.code === "signup_disabled"
+                ? "Registration is paused by the academy."
+                : err.code === "email_address_not_authorized"
+                  ? "The academy needs to configure email delivery."
+                  : register
+                    ? "Could not register. Check the email, password and confirmation service."
+                    : "Could not sign in. Check your details and connection.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
-  if (preview) return <div className="box login">
-    <small>Preview</small><h2>Explore AIMERS</h2>
-    <p>Sign-in is off on this preview. Use the academy’s secure portal for your account.</p>
-    <button className="primary" onClick={() => go("Courses")}>Explore courses →</button>
-  </div>;
-  if (error) return <div className="box login">
-    <small>Account access</small><h2>Sign-in paused</h2><Note error>{error}</Note>
-    <div className="row"><button className="primary" onClick={retry}>Retry</button>
-      {user && <button className="quiet" onClick={signOut}>Sign out</button>}</div>
-  </div>;
-  if (status !== "guest") return <div className="box login" role="status">
-    <small>AIMERS account</small><h2>{status === "leaving" ? "Signing out…" : "Checking access…"}</h2>
-    <p>Connecting to the academy.</p>
-  </div>;
-  return <form className="box login" onSubmit={submit}>
-    <small><span className="mark"/> Member access</small>
-    <h2>Sign in to AIMERS</h2>
-    <p>Use the account issued by your academy. Signing in here ends your previous AIMERS login.</p>
-    <label>Email ID<input autoCapitalize="none" autoCorrect="off" spellCheck="false" type="email" placeholder="you@example.com" autoComplete="username" name="email" required/></label>
-    <label>Password<input type="password" name="password" placeholder="Your password" autoComplete="current-password" required/></label>
-    <Note error>{message}</Note>
-    <button className="primary wide" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in →"}</button>
-    <p className="fine">Need access or a password reset? Contact your teacher.</p>
-  </form>;
+  if (preview)
+    return (
+      <div className="box">
+        <h2>Preview</h2>
+        <p>Sign in on the official AIMERS site.</p>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="box">
+        <h2>Sign-in paused</h2>
+        <Note error>{error}</Note>
+        <button className="quiet" onClick={retry}>
+          Retry
+        </button>{" "}
+        {user && (
+          <button className="link" onClick={signOut}>
+            Sign out
+          </button>
+        )}
+      </div>
+    );
+  if (status !== "guest")
+    return (
+      <div className="box" role="status">
+        Checking your account…
+      </div>
+    );
+  return (
+    <form className="box login" onSubmit={submit}>
+      <small>
+        <span className="mark" /> AIMERS account
+      </small>
+      <h2>{register ? "Create account" : "Sign in to AIMERS"}</h2>
+      <p>
+        {register
+          ? "Register once, then request the courses you want."
+          : "Signing in ends your previous AIMERS login."}
+      </p>
+      {register && (
+        <label>
+          Full name
+          <input name="name" maxLength={80} autoComplete="name" required />
+        </label>
+      )}
+      <label>
+        Email
+        <input
+          name="email"
+          type="email"
+          autoCapitalize="none"
+          spellCheck="false"
+          autoComplete="email"
+          placeholder="you@example.com"
+          required
+        />
+      </label>
+      <label>
+        Password
+        <input
+          key={String(register)}
+          type="password"
+          name="password"
+          minLength={register ? 10 : 1}
+          autoComplete={register ? "new-password" : "current-password"}
+          placeholder={register ? "At least 10 characters" : "Your password"}
+          required
+        />
+      </label>
+      <Note error>{fail}</Note>
+      <Note>{message}</Note>
+      <button className="primary wide" disabled={busy}>
+        {busy ? "Please wait…" : register ? "Register" : "Sign in →"}
+      </button>
+      {googleEnabled && (
+        <button
+          type="button"
+          className="quiet wide"
+          onClick={(e) => submit(e, true)}
+          disabled={busy}
+        >
+          Continue with Google
+        </button>
+      )}
+      <button
+        type="button"
+        className="link"
+        disabled={busy}
+        onClick={() => {
+          toggle(!register);
+          say("");
+          warn("");
+        }}
+      >
+        {register ? "Already registered? Sign in" : "New to AIMERS? Register"}
+      </button>
+    </form>
+  );
+}
+
+function Catalogue({ client, signedIn, showLogin, go }) {
+  const [list, set] = useState(null),
+    [error, tell] = useState(false);
+  useEffect(() => {
+    if (!client || signedIn) return;
+    let live = true;
+    client.rpc("aimers_catalogue5").then(({ data, error }) => {
+      if (live) {
+        tell(!!error);
+        set(data || []);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [client, signedIn]);
+  if (signedIn)
+    return (
+      <div className="box">
+        <h2>Course library</h2>
+        <button className="primary" onClick={() => go("Dashboard")}>
+          Open dashboard
+        </button>
+      </div>
+    );
+  return (
+    <section className="v5">
+      <div className="spread">
+        <h1>Courses</h1>
+        <button className="primary" onClick={showLogin}>
+          Sign in or register
+        </button>
+      </div>
+      {error || preview ? (
+        <Note>Course catalogue unavailable.</Note>
+      ) : !list ? (
+        <Note>Loading courses…</Note>
+      ) : !list.length ? (
+        <Note>No published courses yet.</Note>
+      ) : (
+        <div className="vgrid">
+          {list.map((c) => (
+            <article className="box" key={c.id}>
+              <BookOpen />
+              <h3>{c.title}</h3>
+              <p className="desc">{c.description}</p>
+              <button className="quiet" onClick={showLogin}>
+                Sign in to enroll
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 
 function Practice() {
@@ -98,741 +326,2952 @@ function Practice() {
   const [choice, setChoice] = useState(null);
   const index = answers.length;
   const score = answers.reduce((n, a, i) => n + Number(a === quiz[i][2]), 0);
-  if (index === quiz.length) return <section className="narrow box">
-    <small>Practice results</small><h2>{score} / {quiz.length} correct</h2>
-    {quiz.map(([q, choices, answer, explanation], i) => <div className="line" key={q}>
-      <h3>{answers[i] === answer ? "✓ " : ""}{q}</h3>
-      <p>Your answer · {choices[answers[i]]} &nbsp; Correct · {choices[answer]}</p>
-      <p>{explanation}</p>
-    </div>)}
-    <button className="primary" onClick={() => {setAnswers([]); setChoice(null);}}>Try again</button>
-  </section>;
+  if (index === quiz.length)
+    return (
+      <section className="narrow box">
+        <small>Practice results</small>
+        <h2>
+          {score} / {quiz.length} correct
+        </h2>
+        {quiz.map(([q, choices, answer, explanation], i) => (
+          <div className="line" key={q}>
+            <h3>
+              {answers[i] === answer ? "✓ " : ""}
+              {q}
+            </h3>
+            <p>
+              Your answer · {choices[answers[i]]} &nbsp; Correct ·{" "}
+              {choices[answer]}
+            </p>
+            <p>{explanation}</p>
+          </div>
+        ))}
+        <button
+          className="primary"
+          onClick={() => {
+            setAnswers([]);
+            setChoice(null);
+          }}
+        >
+          Try again
+        </button>
+      </section>
+    );
   const [question, choices] = quiz[index];
-  return <section className="narrow box">
-    <small>Quick practice · {index + 1} / {quiz.length}</small>
-    <h2>{question}</h2>
-    <div className="options">{choices.map((opt, i) =>
-      <button className="quiet" key={opt} aria-pressed={choice === i} onClick={() => setChoice(i)}>
-        {String.fromCharCode(65+i)} &nbsp; {opt}</button>)}</div>
-    <button className="primary" disabled={choice === null} onClick={() => {
-      setAnswers([...answers, choice]); setChoice(null);
-    }}>{index === quiz.length - 1 ? "Check results" : "Next question →"}</button>
-  </section>;
-}
-function Catalogue({ go, signedIn }) {
-  const [track, setTrack] = useState("All");
-  return <section>
-    <small>School & competitive exams</small><h1>Explore courses</h1>
-    <p>Sample catalogue. Find your assigned courses in the dashboard.</p>
-    <div className="row filters">{["All", "School", "Competitive", "Free", "Paid"].map(x =>
-      <button key={x} className="quiet" aria-pressed={track === x} onClick={() => setTrack(x)}>{x}</button>)}</div>
-    <div className="tiles">
-      {samples.filter(a => track === "All" || a[1] === track || a[3] === track)
-        .map(([title, group, level, price, symbol]) => <article className="box sample" key={title}>
-          <div className="spread"><small>{group}</small><span className="tag">{price}</span></div>
-          <div className="symbol">{symbol}</div><h3>{title}</h3><p>{level}</p>
-          {price === "Free" ? <button className="link" onClick={() => go("Practice")}>Try the sample quiz ↗</button>
-            : signedIn ? <button className="link" onClick={() => go("Dashboard")}>Check my access →</button>
-            : <button className="link" onClick={() => go("Home")}>Member sign-in →</button>}
-        </article>)}
-    </div>
-  </section>;
+  return (
+    <section className="narrow box">
+      <small>
+        Quick practice · {index + 1} / {quiz.length}
+      </small>
+      <h2>{question}</h2>
+      <div className="options">
+        {choices.map((opt, i) => (
+          <button
+            className="quiet"
+            key={opt}
+            aria-pressed={choice === i}
+            onClick={() => setChoice(i)}
+          >
+            {String.fromCharCode(65 + i)} &nbsp; {opt}
+          </button>
+        ))}
+      </div>
+      <button
+        className="primary"
+        disabled={choice === null}
+        onClick={() => {
+          setAnswers([...answers, choice]);
+          setChoice(null);
+        }}
+      >
+        {index === quiz.length - 1 ? "Check results" : "Next question →"}
+      </button>
+    </section>
+  );
 }
 
-// Read only the attributes needed for each view. RLS determines which rows are visible.
 async function rows(query) {
   const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }
 function problem(err) {
-  return err?.code === "42501" ? "The database denied access. Check table grants and RLS policies."
-    : ["42703","42P01","PGRST204","PGRST205"].includes(err?.code) ? "The database columns or tables differ from the original AIMERS setup."
-    : "The request failed. Refresh and check your connection or database permissions.";
+  return err?.code === "42501"
+    ? "The database denied access. Check table grants and RLS policies."
+    : ["42703", "42P01", "PGRST204", "PGRST205"].includes(err?.code)
+      ? "The database columns or tables differ from the original AIMERS setup."
+      : "The request failed. Refresh and check your connection or database permissions.";
 }
 // AIMERS course content. Store object paths only, never signed URLs, in Postgres.
 const bucket = "aimers-materials";
 const maxBytes = 50000000;
 const kinds = {
   chapter: { table: "chapters", title: "Chapter" },
-  lecture: { table: "lectures", title: "Lecture", field: "video_reference", ext: "mp4", type: "video/mp4" },
-  note: { table: "notes", title: "PDF", field: "file_reference", ext: "pdf", type: "application/pdf" }
+  lecture: {
+    table: "lectures",
+    title: "Lecture",
+    field: "video_reference",
+    ext: "mp4",
+    type: "video/mp4",
+  },
+  note: {
+    table: "notes",
+    title: "PDF",
+    field: "file_reference",
+    ext: "pdf",
+    type: "application/pdf",
+  },
 };
 
-function friendly(message) { return Object.assign(new Error(message), {aimers:true}); }
+function friendly(message) {
+  return Object.assign(new Error(message), { aimers: true });
+}
 function materialError(e) {
-  if(e?.aimers) return e.message;
-  if(e?.code === "23505") return "This entry already exists. Reload the course before trying again.";
-  if(String(e?.statusCode)==="413") return "The file exceeds your project’s upload limit. Try a smaller file.";
-  if(e?.statusCode) return "Storage request failed (" + e.statusCode + "). Check access, the private bucket and the file size.";
+  if (e?.aimers) return e.message;
+  if (e?.code === "23505")
+    return "This entry already exists. Reload the course before trying again.";
+  if (String(e?.statusCode) === "413")
+    return "The file exceeds your project’s upload limit. Try a smaller file.";
+  if (e?.statusCode)
+    return (
+      "Storage request failed (" +
+      e.statusCode +
+      "). Check access, the private bucket and the file size."
+    );
   return problem(e);
 }
 async function readPages(build) {
   const result = [];
   const size = 250;
-  for(let offset=0;;offset+=size){
-    const page = await rows(build().range(offset,offset+size-1));
+  for (let offset = 0; ; offset += size) {
+    const page = await rows(build().range(offset, offset + size - 1));
     result.push(...page);
-    if(page.length<size) return result;
+    if (page.length < size) return result;
   }
 }
 async function loadCourse(db, course, user, admin) {
-  const query = (table,fields) => readPages(() =>
-    db.from(table).select(fields).eq("course_id",course.id).order("position").order("id"));
-  const [chapters,notes,progress] = await Promise.all([
-    query("chapters","id,title,position"),
-    query("notes","id,title,position,file_reference"),
-    admin ? [] : readPages(() => db.from("progress").select("lecture_id,completed")
-      .eq("student_id",user.id).order("lecture_id"))
+  const query = (table, fields) =>
+    readPages(() =>
+      db
+        .from(table)
+        .select(fields)
+        .eq("course_id", course.id)
+        .order("position")
+        .order("id"),
+    );
+  const [chapters, notes, progress] = await Promise.all([
+    query("chapters", "id,title,position,aimers_flat"),
+    query("notes", "id,title,position,file_reference,aimers_chapter_id"),
+    admin
+      ? []
+      : readPages(() =>
+          db
+            .from("progress")
+            .select("lecture_id,completed")
+            .eq("student_id", user.id)
+            .order("lecture_id"),
+        ),
   ]);
   const lectures = [];
-  for (let start=0;start<chapters.length;start+=35) {
-    const ids=chapters.slice(start,start+35).map(c=>c.id);
-    const lessons=await readPages(()=>db.from("lectures")
-      .select("id,title,position,chapter_id,video_reference")
-      .in("chapter_id",ids).order("position").order("id"));
+  for (let start = 0; start < chapters.length; start += 35) {
+    const ids = chapters.slice(start, start + 35).map((c) => c.id);
+    const lessons = await readPages(() =>
+      db
+        .from("lectures")
+        .select("id,title,position,chapter_id,video_reference")
+        .in("chapter_id", ids)
+        .order("position")
+        .order("id"),
+    );
     lectures.push(...lessons);
   }
-  return {chapters,notes,lectures,done:Object.fromEntries(progress.map(p=>[p.lecture_id,p.completed]))};
+  return {
+    chapters,
+    notes,
+    lectures,
+    done: Object.fromEntries(progress.map((p) => [p.lecture_id, p.completed])),
+  };
 }
 
 function localPath(course, kind, path) {
-  const spec=kinds[kind];
-  if(!spec?.field || typeof path!=="string") return false;
-  const base=course.id+"/"+spec.table+"/";
-  if(!path.startsWith(base)) return false;
-  const file=path.slice(base.length);
-  return /^[a-f0-9-]{36}[.](pdf|mp4)$/.test(file) && file.endsWith("."+spec.ext);
+  const spec = kinds[kind];
+  if (!spec?.field || typeof path !== "string") return false;
+  const base = course.id + "/" + spec.table + "/";
+  if (!path.startsWith(base)) return false;
+  const file = path.slice(base.length);
+  return (
+    /^[a-f0-9-]{36}[.](pdf|mp4)$/.test(file) && file.endsWith("." + spec.ext)
+  );
 }
 async function checkFile(file, spec) {
-  if(!file || !file.size) throw friendly("Choose a non-empty file in Files.");
-  if(file.size>maxBytes) throw friendly("This file is over 50 MB. Choose a small sample. Full-size lectures need separate video hosting.");
-  if(file.name && !file.name.toLowerCase().endsWith("."+spec.ext)) throw friendly("Choose a ."+spec.ext+" file.");
-  const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
-  const header=String.fromCharCode(...bytes);
-  if(spec.ext==="pdf" ? !header.startsWith("%PDF-") : header.slice(4,8)!=="ftyp")
-    throw friendly("This file does not look like a standard "+spec.ext.toUpperCase()+". Please choose another file.");
+  if (!file || !file.size) throw friendly("Choose a non-empty file in Files.");
+  if (file.size > maxBytes)
+    throw friendly(
+      "This file is over 50 MB. Choose a small sample. Full-size lectures need separate video hosting.",
+    );
+  if (file.name && !file.name.toLowerCase().endsWith("." + spec.ext))
+    throw friendly("Choose a ." + spec.ext + " file.");
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const header = String.fromCharCode(...bytes);
+  if (
+    spec.ext === "pdf"
+      ? !header.startsWith("%PDF-")
+      : header.slice(4, 8) !== "ftyp"
+  )
+    throw friendly(
+      "This file does not look like a standard " +
+        spec.ext.toUpperCase() +
+        ". Please choose another file.",
+    );
 }
 async function putItem(db, course, kind, item, values, file) {
-  const spec=kinds[kind];
-  const store=spec.field ? db.storage.from(bucket) : null;
-  let path="";
-  if(file){
-    await checkFile(file,spec);
-    path=course.id+"/"+spec.table+"/"+crypto.randomUUID()+"."+spec.ext;
-    const {error}=await store.upload(path,file,{contentType:spec.type,upsert:false,cacheControl:"0"});
-    if(error) throw error;
-    values[spec.field]=path;
+  const spec = kinds[kind];
+  const store = spec.field ? db.storage.from(bucket) : null;
+  let path = "";
+  if (file) {
+    await checkFile(file, spec);
+    path =
+      course.id + "/" + spec.table + "/" + crypto.randomUUID() + "." + spec.ext;
+    const { error } = await store.upload(path, file, {
+      contentType: spec.type,
+      upsert: false,
+      cacheControl: "0",
+    });
+    if (error) throw error;
+    values[spec.field] = path;
   }
   try {
-    const q=item ? db.from(spec.table).update(values).eq("id",item.id) : db.from(spec.table).insert(values);
-    const result=await q.select("id").single();
-    if(result.error || !result.data?.id) throw result.error || friendly("Could not confirm this change. Refresh the course.");
+    const q = item
+      ? db.from(spec.table).update(values).eq("id", item.id)
+      : db.from(spec.table).insert(values);
+    const result = await q.select("id").single();
+    if (result.error || !result.data?.id)
+      throw (
+        result.error ||
+        friendly("Could not confirm this change. Refresh the course.")
+      );
     return result.data.id;
-  } catch(e) {
+  } catch (e) {
     // A lost network response can hide a successful commit. Check first.
-    if(path){
+    if (path) {
       try {
-        const check=await db.from(spec.table).select("id").eq(spec.field,path).maybeSingle();
-        if(!check.error && check.data?.id) return check.data.id;
-        if(!check.error && !check.data){
-          const cleanup=await store.remove([path]);
-          if(cleanup.error) throw cleanup.error;
-        } else if(check.error) throw check.error;
+        const check = await db
+          .from(spec.table)
+          .select("id")
+          .eq(spec.field, path)
+          .maybeSingle();
+        if (!check.error && check.data?.id) return check.data.id;
+        if (!check.error && !check.data) {
+          const cleanup = await store.remove([path]);
+          if (cleanup.error) throw cleanup.error;
+        } else if (check.error) throw check.error;
       } catch {
-        throw friendly("Could not confirm the file link. Reload the course before retrying. A private upload may remain in Storage.");
+        throw friendly(
+          "Could not confirm the file link. Reload the course before retrying. A private upload may remain in Storage.",
+        );
       }
     }
     throw e;
   }
 }
 
-function MaterialForm({db, course, data, kind, item, chapterId, saved, close, busy, setBusy}) {
-  const spec=kinds[kind];
-  const [err,setErr]=useState("");
-  const [parent,setParent]=useState(item?.chapter_id || chapterId || data.chapters[0]?.id || "");
-  const [filename,setFilename]=useState("");
-  const group=kind==="lecture" ? data.lectures.filter(l=>l.chapter_id===parent) : data[spec.table];
-  const next=item?.position ?? (group.reduce((n,r)=>Math.max(n,r.position||0),0)+1);
-  const old=spec.field && item?.[spec.field];
-  const saving=useRef(false);
-  async function submit(e){
-    e.preventDefault();
-    if(busy || saving.current) return;
-    const f=new FormData(e.currentTarget);
-    const title=String(f.get("title")||"").trim();
-    const position=Number(f.get("position"));
-    const file=f.get("file");
-    const picked=file?.name ? file : null;
-    if(!title) return setErr("Enter a title.");
-    if(!Number.isInteger(position) || position<0 || position>999999) return setErr("Use an order number between 0 and 999999.");
-    if(!item && kind==="lecture" && !parent) return setErr("Create a chapter first.");
-    if(kind==="note" && !picked && !old) return setErr("Choose a PDF from Files.");
-    const values={title,position};
-    if(!item) {
-      if(kind==="lecture") values.chapter_id=parent;
-      else values.course_id=course.id;
+// Display only a URL rebuilt from a known origin and a single clip ID.
+// Never render pasted HTML or persist query strings, account or deletion URLs.
+function clip6(raw) {
+  const match =
+    /^https:\/\/(?:www\.)?(anonmp4\.(?:to|art))\/(?:v|embed)\/([a-zA-Z0-9_-]{4,96})\/?$/.exec(
+      String(raw || "").trim(),
+    );
+  return (
+    match && {
+      host: match[1],
+      clip: match[2],
+      url: "https://" + match[1] + "/embed/" + match[2],
     }
-    if(picked && old && !window.confirm("Replace this attachment? The previous file will stay in private storage but will no longer be linked to this item.")) return;
-    saving.current=true;setBusy(true);setErr("");
-    try{
-      const id=await putItem(db,course,kind,item,values,picked);
-      await saved(kind,id,parent,spec.title+(item?" updated.":" added.")+
-        (picked && old?" Your old file still uses storage.":""));
-    }catch(e){setErr(materialError(e));}
-    finally{saving.current=false;setBusy(false);}
+  );
+}
+const hosted6 = (x) => /^(am6|hide6):[a-f0-9-]{36}$/.test(x || "");
+function ClipFrame({ url, title }) {
+  const link = clip6(url);
+  return (
+    link && (
+      <iframe
+        title={"AIMERS · " + title}
+        src={link.url}
+        className="amClipFrame"
+        sandbox="allow-scripts allow-same-origin"
+        referrerPolicy="no-referrer"
+        allow="fullscreen; picture-in-picture"
+        allowFullScreen
+      />
+    )
+  );
+}
+function LecturePlayer({ db, course, row, close }) {
+  const [url, setURL] = useState("");
+  const [error, fail] = useState("");
+  const [revision, reload] = useState(0);
+  useEffect(() => {
+    let live = true,
+      checking = false;
+    async function check() {
+      if (!live || checking || document.hidden) return;
+      checking = true;
+      let timeout;
+      try {
+        const result = await Promise.race([
+          portal(db, "play6", { course: course.id, lecture: row.id }),
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error()), 15000);
+          }),
+        ]);
+        if (!live) return;
+        const ref = clip6(result);
+        if (!ref) throw new Error();
+        setURL(ref.url);
+        fail("");
+      } catch (e) {
+        if (live) {
+          setURL("");
+          fail(
+            String(e?.message || "").startsWith("AIMERS: ")
+              ? explain(e)
+              : "Could not verify access. Check your connection and retry.",
+          );
+        }
+      } finally {
+        clearTimeout(timeout);
+        checking = false;
+      }
+    }
+    check();
+    const interval = setInterval(check, 30000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [db, course.id, row.id, revision]);
+  return (
+    <section className="box amViewer">
+      <div className="spread">
+        <small>{course.title}</small>
+        <button className="quiet" onClick={close}>
+          Close viewer
+        </button>
+      </div>
+      <h2>{row.title}</h2>
+      {url ? (
+        <ClipFrame key={revision} url={url} title={row.title} />
+      ) : error ? (
+        <Note error>{error}</Note>
+      ) : (
+        <p role="status">Checking course access…</p>
+      )}
+      <div className="spread amClipFoot">
+        <span className="fine">Video hosted by AnonMP4</span>
+        <button
+          className="quiet"
+          onClick={() => {
+            setURL("");
+            fail("");
+            reload((n) => n + 1);
+          }}
+        >
+          Reload player
+        </button>
+      </div>
+    </section>
+  );
+}
+function MaterialForm({
+  db,
+  course,
+  data,
+  kind,
+  item,
+  chapterId,
+  saved,
+  close,
+  busy,
+  setBusy,
+}) {
+  const spec = kinds[kind];
+  const [err, setErr] = useState("");
+  const [parent, setParent] = useState(
+    item?.chapter_id || chapterId || data.chapters[0]?.id || "",
+  );
+  const [filename, setFilename] = useState("");
+  const group =
+    kind === "lecture"
+      ? data.lectures.filter((l) => l.chapter_id === parent)
+      : data[spec.table];
+  const next =
+    item?.position ??
+    group.reduce((n, r) => Math.max(n, r.position || 0), 0) + 1;
+  const old = spec.field && item?.[spec.field];
+  const [hostLink, setHostLink] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
+  const [source, setSource] = useState(
+    kind === "lecture" && (!old || hosted6(old)) ? "anon" : "file",
+  );
+  const currentClip = clip6(hostLink);
+  const managed = remote(old) || String(old).startsWith("pending5:");
+  const saving = useRef(false);
+  async function submit(e) {
+    e.preventDefault();
+    if (busy || saving.current) return;
+    const f = new FormData(e.currentTarget);
+    const title = String(f.get("title") || "").trim();
+    const position = Number(f.get("position"));
+    const file = f.get("file");
+    const picked = file?.name ? file : null;
+    if (!title) return setErr("Enter a title.");
+    if (!Number.isInteger(position) || position < 0 || position > 999999)
+      return setErr("Use an order number between 0 and 999999.");
+    if (!item && kind === "lecture" && !parent)
+      return setErr("Create a chapter first.");
+    if (kind === "note" && !picked && !old)
+      return setErr("Choose a PDF from Files.");
+    const values = { title, position };
+    if (!item) {
+      if (kind === "lecture") values.chapter_id = parent;
+      else values.course_id = course.id;
+    }
+    if (
+      kind === "lecture" &&
+      source === "anon" &&
+      (!hosted6(old) || hostLink.trim())
+    ) {
+      if (!currentClip)
+        return setErr(
+          "Paste the HTTPS watch or embed link from AnonMP4. Do not paste HTML or a delete link.",
+        );
+      if (
+        old &&
+        !window.confirm(
+          "Replace the video for this lecture? The previous file will remain on its host.",
+        )
+      )
+        return;
+      saving.current = true;
+      setBusy(true);
+      setErr("");
+      try {
+        const result = await portal(db, "video6", {
+          course: course.id,
+          chapter: parent,
+          lecture: item?.id || null,
+          previous: old || null,
+          title,
+          position,
+          host: currentClip.host,
+          clip: currentClip.clip,
+        });
+        await saved(
+          kind,
+          result.lecture,
+          parent,
+          item ? "Lecture updated." : "Lecture added.",
+        );
+      } catch (e) {
+        setErr(explain(e));
+      } finally {
+        saving.current = false;
+        setBusy(false);
+      }
+      return;
+    }
+    if (picked && String(old).startsWith("pending5:"))
+      return setErr(
+        "This file is queued for Telegram import. Add a separate manual item instead.",
+      );
+    if (
+      picked &&
+      old &&
+      !window.confirm(
+        "Replace this attachment? The previous file will stay in private storage but will no longer be linked to this item.",
+      )
+    )
+      return;
+    saving.current = true;
+    setBusy(true);
+    setErr("");
+    try {
+      const id = await putItem(db, course, kind, item, values, picked);
+      await saved(
+        kind,
+        id,
+        parent,
+        spec.title +
+          (item ? " updated." : " added.") +
+          (picked && old ? " Your old file still uses storage." : ""),
+      );
+    } catch (e) {
+      setErr(materialError(e));
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
   }
-  return <form className="box amEditor" onSubmit={submit}>
-    <div className="spread"><small>{course.is_published?"Published course":"Draft course"}</small>
-      <button className="link" type="button" disabled={busy} onClick={close}>Cancel</button></div>
-    <h2>{item?"Edit "+spec.title.toLowerCase():kind==="note"?"Upload PDF":"Add "+spec.title.toLowerCase()}</h2>
-    {kind==="lecture" && !item && <label>Chapter
-      <select value={parent} onChange={e=>setParent(e.target.value)} disabled={busy} required>
-        {data.chapters.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}
-      </select></label>}
-    <div className="amFields">
-      <label>{spec.title} title<input name="title" defaultValue={item?.title || ""} disabled={busy}
-        placeholder={kind==="chapter"?"e.g. Algebra":kind==="lecture"?"e.g. Linear equations":"e.g. Algebra revision"} required maxLength={160}/></label>
-      <label>Order<input type="number" name="position" key={parent} min="0" max="999999" step="1" defaultValue={next} required disabled={busy}/></label>
-    </div>
-    {spec.field && <>
-      <label>{old?"Replace attachment (optional)":kind==="note"?"Choose PDF":"Choose MP4 (optional)"}
-        <input className="amPick" type="file" name="file" accept={spec.type+",."+spec.ext}
-          disabled={busy} required={kind==="note" && !old}
-          onChange={e=>{const f=e.target.files?.[0];setFilename(f ? (f.size/1000000).toFixed(2)+" MB" : "");setErr("");}}/>
-      </label>
-      <p className="fine">{filename && filename+" · "}{kind==="lecture"?
-        "Add a title now and attach a small MP4 later. H.264 video with AAC audio works well on iPad.":
-        "PDF notes appear in this course’s Notes tab."} Max 50 MB per file. Try a file under 6 MB first.</p>
-    </>}
-    {course.is_published && <p className="fine">Enrolled students can see saved changes immediately.</p>}
-    <Note error>{err}</Note>
-    <button className="primary wide" disabled={busy}>{busy?"Saving…":item?"Save changes":kind==="note"?"Save PDF":kind==="lecture"?"Save lecture":"Save chapter"}</button>
-  </form>;
+  return (
+    <form className="box amEditor" onSubmit={submit}>
+      <div className="spread">
+        <small>
+          {course.is_published ? "Published course" : "Draft course"}
+        </small>
+        <button className="link" type="button" disabled={busy} onClick={close}>
+          Cancel
+        </button>
+      </div>
+      <h2>
+        {item
+          ? "Edit " + spec.title.toLowerCase()
+          : kind === "note"
+            ? "Upload PDF"
+            : "Add " + spec.title.toLowerCase()}
+      </h2>
+      {kind === "lecture" && !item && (
+        <label>
+          Chapter
+          <select
+            value={parent}
+            onChange={(e) => setParent(e.target.value)}
+            disabled={busy}
+            required
+          >
+            {data.chapters.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="amFields">
+        <label>
+          {spec.title} title
+          <input
+            name="title"
+            defaultValue={item?.title || ""}
+            disabled={busy}
+            placeholder={
+              kind === "chapter"
+                ? "e.g. Algebra"
+                : kind === "lecture"
+                  ? "e.g. Linear equations"
+                  : "e.g. Algebra revision"
+            }
+            required
+            maxLength={160}
+          />
+        </label>
+        <label>
+          Order
+          <input
+            type="number"
+            name="position"
+            key={parent}
+            min="0"
+            max="999999"
+            step="1"
+            defaultValue={next}
+            required
+            disabled={busy}
+          />
+        </label>
+      </div>
+      {kind === "lecture" && !managed && !hosted6(old) && (
+        <label>
+          Video source
+          <select
+            value={source}
+            onChange={(e) => {
+              setSource(e.target.value);
+              setErr("");
+              setShowPreview(false);
+            }}
+            disabled={busy}
+          >
+            <option value="anon">AnonMP4 link</option>
+            <option value="file">Private MP4 or title only</option>
+          </select>
+        </label>
+      )}
+      {kind === "lecture" && source === "anon" && (
+        <>
+          <label>
+            AnonMP4 link
+            <input
+              value={hostLink}
+              onChange={(e) => {
+                setHostLink(e.target.value);
+                setShowPreview(false);
+                setErr("");
+              }}
+              placeholder={
+                hosted6(old)
+                  ? "Leave blank to keep the current video"
+                  : "https://anonmp4.art/v/…"
+              }
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="none"
+              inputMode="url"
+              maxLength={180}
+              disabled={busy}
+            />
+          </label>
+          <p className="fine">
+            Use a watch or embed link. Anyone with the original link can play it
+            outside AIMERS. Keep your delete token private.
+          </p>
+          <button
+            type="button"
+            className="quiet"
+            disabled={!currentClip || busy}
+            onClick={() => setShowPreview((x) => !x)}
+          >
+            {showPreview ? "Close preview" : "Preview video"}
+          </button>
+          {showPreview && currentClip && (
+            <ClipFrame url={currentClip.url} title="Admin preview" />
+          )}
+        </>
+      )}
+      {managed && (
+        <p className="fine">
+          The importer manages this attachment. You can edit its title and
+          order.
+        </p>
+      )}
+      {spec.field && source === "file" && !managed && (
+        <>
+          <label>
+            {old
+              ? "Replace attachment (optional)"
+              : kind === "note"
+                ? "Choose PDF"
+                : "Choose MP4 (optional)"}
+            <input
+              className="amPick"
+              type="file"
+              name="file"
+              accept={spec.type + ",." + spec.ext}
+              disabled={busy}
+              required={kind === "note" && !old}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                setFilename(f ? (f.size / 1000000).toFixed(2) + " MB" : "");
+                setErr("");
+              }}
+            />
+          </label>
+          <p className="fine">
+            {filename && filename + " · "}
+            {kind === "lecture"
+              ? "Add a title now and attach a small MP4 later. H.264 video with AAC audio works well on iPad."
+              : "PDF notes appear in this course’s Notes tab."}{" "}
+            Max 50 MB per file. Try a file under 6 MB first.
+          </p>
+        </>
+      )}
+      {course.is_published && (
+        <p className="fine">
+          Enrolled students can see saved changes immediately.
+        </p>
+      )}
+      <Note error>{err}</Note>
+      <button className="primary wide" disabled={busy}>
+        {busy
+          ? "Saving…"
+          : item
+            ? "Save changes"
+            : kind === "note"
+              ? "Save PDF"
+              : kind === "lecture"
+                ? "Save lecture"
+                : "Save chapter"}
+      </button>
+    </form>
+  );
 }
 
-function Viewer({db, course, media, close}) {
-  const [url,setURL]=useState("");
-  const [error,setError]=useState("");
-  const spec=kinds[media.kind];
-  useEffect(()=>{
-    let active=true, temp="";
-    const path=media.row[spec.field];
-    async function open(){
-      if(!localPath(course,media.kind,path)) throw friendly("This attachment needs a new upload.");
-      const {data:file,error:err}=await db.storage.from(bucket).download(path,{}, {cache:"no-store"});
-      if(err || !file) throw friendly("This file could not be opened. Refresh the course or ask your teacher to check your access.");
-      await checkFile(file,spec);
-      if(!active) return;
-      temp=URL.createObjectURL(file.slice(0,file.size,spec.type));
+function remote(path) {
+  return /^am5:[0-9a-f-]{36}$/.test(path || "");
+}
+function ManagedFile({ db, course, media, close }) {
+  const [url, set] = useState(""),
+    [msg, say] = useState("Checking access…"),
+    [reload, inc] = useState(0);
+  const ref = useRef(null),
+    last = useRef(0),
+    playing = useRef(false),
+    issued = useRef(0);
+  const pdf = media.kind === "note";
+  const id = media.row[kinds[media.kind].field].slice(4);
+  useEffect(() => {
+    let alive = true;
+    set("");
+    say("Checking access…");
+    (async () => {
+      const { data, error } = await db.functions.invoke("aimers-file5", {
+        body: { asset: id },
+      });
+      if (!alive) return;
+      if (error) throw error;
+      const target = new URL(data.url);
+      if (
+        target.protocol !== "https:" ||
+        !target.hostname.endsWith(".r2.cloudflarestorage.com") ||
+        !target.pathname.endsWith(
+          "/aimers5/" + course.id + "/" + id + (pdf ? ".pdf" : ".mp4"),
+        )
+      )
+        throw Error();
+      issued.current = Date.now();
+      set(target.href);
+      say("");
+    })().catch(() => {
+      if (alive) say("File unavailable. Check your access or retry.");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [db, id, course.id, reload, pdf]);
+  return (
+    <section className="box amViewer">
+      <div className="spread">
+        <small>{course.title}</small>
+        <button className="quiet" onClick={close}>
+          Close viewer
+        </button>
+      </div>
+      <h2>{media.row.title}</h2>
+      <Note>{msg}</Note>
+      {url &&
+        (pdf ? (
+          <>
+            <a
+              className="amPDF"
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read full PDF ↗
+            </a>
+            <iframe
+              title={media.row.title}
+              src={url}
+              referrerPolicy="no-referrer"
+            />
+          </>
+        ) : (
+          <video
+            ref={ref}
+            controls
+            playsInline
+            preload="metadata"
+            src={url}
+            onPlay={() => (playing.current = true)}
+            onPause={() => {
+              if (!ref.current?.error) playing.current = false;
+            }}
+            onTimeUpdate={(e) => {
+              if (e.currentTarget.currentTime > 0)
+                last.current = e.currentTarget.currentTime;
+            }}
+            onLoadedMetadata={(e) => {
+              const el = e.currentTarget;
+              if (last.current > 0 && last.current < el.duration)
+                el.currentTime = last.current;
+              if (playing.current)
+                el.play().catch(() => say("Tap play to resume."));
+            }}
+            onError={() => {
+              if (Date.now() - issued.current > 90000) inc((n) => n + 1);
+              else
+                say(
+                  "Playback failed. Check your connection and the MP4 format.",
+                );
+            }}
+          />
+        ))}
+      <button className="link" onClick={() => inc((n) => n + 1)}>
+        {pdf ? "Refresh PDF" : "Reload at current time"}
+      </button>
+    </section>
+  );
+}
+
+function Viewer({ db, course, media, close }) {
+  const [url, setURL] = useState("");
+  const [error, setError] = useState("");
+  const spec = kinds[media.kind];
+  useEffect(() => {
+    let active = true,
+      temp = "";
+    const path = media.row[spec.field];
+    async function open() {
+      if (!localPath(course, media.kind, path))
+        throw friendly("This attachment needs a new upload.");
+      const { data: file, error: err } = await db.storage
+        .from(bucket)
+        .download(path, {}, { cache: "no-store" });
+      if (err || !file)
+        throw friendly(
+          "This file could not be opened. Refresh the course or ask your teacher to check your access.",
+        );
+      await checkFile(file, spec);
+      if (!active) return;
+      temp = URL.createObjectURL(file.slice(0, file.size, spec.type));
       setURL(temp);
     }
-    open().catch(e=>{if(active)setError(materialError(e));});
-    return ()=>{active=false;if(temp)URL.revokeObjectURL(temp);};
-  },[db,course.id,media,spec]);
-  return <section className="box amViewer">
-    <div className="spread"><small>{spec.title} · {course.title}</small>
-      <button className="quiet" onClick={close}>Close viewer</button></div>
-    <h2>{media.row.title}</h2>
-    {!url && !error && <p role="status">Opening your file…</p>}
-    <Note error>{error}</Note>
-    {url && (media.kind==="note" ? <>
-      <a href={url} className="amPDF" target="_blank" rel="noopener noreferrer">Open full PDF in a new tab ↗</a>
-      <p className="fine">On iPad, use the link above to read all pages.</p>
-      <iframe title={media.row.title} src={url} referrerPolicy="no-referrer"/>
-    </> : <video src={url} controls playsInline controlsList="nodownload" preload="metadata"
-       onError={()=>setError("This browser cannot play the sample. Try an H.264 / AAC MP4.")}/>)}
-  </section>;
+    open().catch((e) => {
+      if (active) setError(materialError(e));
+    });
+    return () => {
+      active = false;
+      if (temp) URL.revokeObjectURL(temp);
+    };
+  }, [db, course.id, media, spec]);
+  return (
+    <section className="box amViewer">
+      <div className="spread">
+        <small>
+          {spec.title} · {course.title}
+        </small>
+        <button className="quiet" onClick={close}>
+          Close viewer
+        </button>
+      </div>
+      <h2>{media.row.title}</h2>
+      {!url && !error && <p role="status">Opening your file…</p>}
+      <Note error>{error}</Note>
+      {url &&
+        (media.kind === "note" ? (
+          <>
+            <a
+              href={url}
+              className="amPDF"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open full PDF in a new tab ↗
+            </a>
+            <p className="fine">
+              On iPad, use the link above to read all pages.
+            </p>
+            <iframe
+              title={media.row.title}
+              src={url}
+              referrerPolicy="no-referrer"
+            />
+          </>
+        ) : (
+          <video
+            src={url}
+            controls
+            playsInline
+            controlsList="nodownload"
+            preload="metadata"
+            onError={() =>
+              setError(
+                "This browser cannot play the sample. Try an H.264 / AAC MP4.",
+              )
+            }
+          />
+        ))}
+    </section>
+  );
 }
 
-function Classroom({db,user,course,back,admin=false}) {
-  const [data,setData]=useState(null);
-  const [busy,setBusy]=useState(false);
-  const [err,setErr]=useState("");
-  const [ok,setOK]=useState("");
-  const [section,setSection]=useState("Lessons");
-  const [chapter,setChapter]=useState("");
-  const [query,setQuery]=useState("");
-  const [editing,setEditing]=useState(null);
-  const [media,setMedia]=useState(null);
-  const seq=useRef(0);
-  const top=()=>window.scrollTo(0,0);
-  async function refresh(target){
-    const n=++seq.current;
-    setErr("");setOK("");setData(null);
-    try{
-      const result=await loadCourse(db,course,user,admin);
-      if(n!==seq.current) return;
+function Classroom({ db, user, course, back, admin = false }) {
+  const [data, setData] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [ok, setOK] = useState("");
+  const [section, setSection] = useState("Lessons");
+  const [chapter, setChapter] = useState("");
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [media, setMedia] = useState(null);
+  const seq = useRef(0);
+  const top = () => window.scrollTo(0, 0);
+  async function refresh(target) {
+    const n = ++seq.current;
+    setErr("");
+    setOK("");
+    setData(null);
+    try {
+      const result = await loadCourse(db, course, user, admin);
+      if (n !== seq.current) return;
       setData(result);
-      setChapter(result.chapters.some(c=>c.id===target) ? target : result.chapters[0]?.id || "");
-    }catch(e){if(n===seq.current) setErr(materialError(e));}
-  }
-  useEffect(()=>{
-    top();refresh();
-    return ()=>{seq.current++;};
-  },[db,user.id,course.id,admin]);
-  useEffect(()=>{
-    if(admin) return;
-    let live=true;
-    async function checkAccess(){
-      if(!live || document.hidden) return;
-      try{
-        const {data:c,error:e}=await db.from("courses").select("id").eq("id",course.id).eq("is_published",true).maybeSingle();
-        if(live && !e && !c){setMedia(null);back();}
-      }catch{ /* New file requests still require storage authorisation. */ }
+      setChapter(
+        result.chapters.some((c) => c.id === target)
+          ? target
+          : result.chapters[0]?.id || "",
+      );
+    } catch (e) {
+      if (n === seq.current) setErr(materialError(e));
     }
-    const timer=setInterval(checkAccess,60000);
-    document.addEventListener("visibilitychange",checkAccess);
-    return ()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",checkAccess);};
-  },[db,course.id,admin,back]);
-  function edit(kind,item=null){
-    setEditing({kind,item});setOK("");setErr("");setQuery("");top();
   }
-  async function saved(kind,id,parent,message){
-    setEditing(null);setSection(kind==="note"?"Notes":"Lessons");
-    await refresh(kind==="chapter"?id:kind==="lecture"?parent:chapter);
-    setOK(message);top();
+  useEffect(() => {
+    top();
+    refresh();
+    return () => {
+      seq.current++;
+    };
+  }, [db, user.id, course.id, admin]);
+  useEffect(() => {
+    if (admin) return;
+    let live = true;
+    async function checkAccess() {
+      if (!live || document.hidden) return;
+      try {
+        const { data: c, error: e } = await db
+          .from("courses")
+          .select("id")
+          .eq("id", course.id)
+          .eq("is_published", true)
+          .maybeSingle();
+        if (live && !e && !c) {
+          setMedia(null);
+          back();
+        }
+      } catch {
+        /* New file requests still require storage authorisation. */
+      }
+    }
+    const timer = setInterval(checkAccess, 20000);
+    document.addEventListener("visibilitychange", checkAccess);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkAccess);
+    };
+  }, [db, course.id, admin]);
+  function edit(kind, item = null) {
+    setEditing({ kind, item });
+    setOK("");
+    setErr("");
+    setQuery("");
+    top();
   }
-  function read(kind,row){
-    setOK("");setErr("");setMedia({kind,row});top();
+  async function saved(kind, id, parent, message) {
+    setEditing(null);
+    setSection(kind === "note" ? "Notes" : "Lessons");
+    await refresh(
+      kind === "chapter" ? id : kind === "lecture" ? parent : chapter,
+    );
+    setOK(message);
+    top();
+  }
+  function read(kind, row) {
+    setOK("");
+    setErr("");
+    setMedia({ kind, row });
+    top();
   }
   async function mark(id) {
-    if(busy || admin) return;
-    setErr("");setBusy(true);
-    const completed=!data.done[id];
+    if (busy || admin) return;
+    setErr("");
+    setBusy(true);
+    const completed = !data.done[id];
     try {
-      const q=Object.prototype.hasOwnProperty.call(data.done,id)
-        ? db.from("progress").update({completed,updated_at:new Date().toISOString()}).eq("student_id",user.id).eq("lecture_id",id)
-        : db.from("progress").insert({student_id:user.id,lecture_id:id,completed});
-      const {error:e,data:record}=await q.select("lecture_id").single();
-      if(e || !record) throw e;
-      setData(d=>d && ({...d,done:{...d.done,[id]:completed}}));
-    } catch(e){setErr(materialError(e));}
-    finally{setBusy(false);}
+      const q = Object.prototype.hasOwnProperty.call(data.done, id)
+        ? db
+            .from("progress")
+            .update({ completed, updated_at: new Date().toISOString() })
+            .eq("student_id", user.id)
+            .eq("lecture_id", id)
+        : db
+            .from("progress")
+            .insert({ student_id: user.id, lecture_id: id, completed });
+      const { error: e, data: record } = await q.select("lecture_id").single();
+      if (e || !record) throw e;
+      setData((d) => d && { ...d, done: { ...d.done, [id]: completed } });
+    } catch (e) {
+      setErr(materialError(e));
+    } finally {
+      setBusy(false);
+    }
   }
-  if(media) return <Viewer {...{db,course,media}} close={()=>{setMedia(null);top();}}/>;
-  const chapterRow=data?.chapters.find(c=>c.id===chapter);
-  const filter=query.trim().toLowerCase();
-  const lessons=data?.lectures.filter(l=>filter ? l.title.toLowerCase().includes(filter) : l.chapter_id===chapter) || [];
-  const notes=data?.notes.filter(n=>n.title.toLowerCase().includes(filter)) || [];
-  const count=data?.lectures.filter(l=>data.done[l.id]).length || 0;
-  const lessonTab=section==="Lessons";
-  function switchSection(to){
-    setSection(to);setQuery("");setOK("");
+  async function visibility6(row) {
+    const hidden = row.video_reference.startsWith("hide6:");
+    if (
+      busy ||
+      !window.confirm(
+        hidden
+          ? "Show this lecture to enrolled students?"
+          : "Hide this lecture in AIMERS? Existing AnonMP4 links will still work.",
+      )
+    )
+      return;
+    setBusy(true);
+    setErr("");
+    try {
+      await portal(db, hidden ? "show6" : "hide6", {
+        course: course.id,
+        lecture: row.id,
+      });
+      await refresh(chapter);
+    } catch (e) {
+      setErr(explain(e));
+    } finally {
+      setBusy(false);
+    }
   }
-  return <section className="amCourse">
-    <div className="spread">
-      <button className="link" disabled={busy} onClick={()=>{if(editing)setEditing(null);else back();}}>
-        {editing?"← Course content":admin?"← Admin dashboard":"← My courses"}</button>
-      {!editing && <button className="quiet" disabled={busy} onClick={()=>refresh(chapter)}>Refresh course</button>}
-    </div>
-    <div className="amTop">
-      <small>{admin?"Manage content":"My classroom"} · {course.is_published?"Published":"Draft"}</small>
-      <h1>{course.title}</h1>
-      {course.description && <p>{course.description}</p>}
-    </div>
-    {data && !editing && admin && <div className="row amTools">
-      <button className="primary" disabled={busy} onClick={()=>edit("chapter")}>Add chapter</button>
-      <button className="quiet" disabled={busy || !data.chapters.length} onClick={()=>edit("lecture")}>Add lecture</button>
-      <button className="quiet" disabled={busy} onClick={()=>edit("note")}>Upload PDF</button>
-    </div>}
-    <Note>{ok}</Note><Note error>{err}</Note>
-    {!data && !err && <p role="status">Loading course…</p>}
-    {data && editing && admin && <MaterialForm key={editing.item?.id || editing.kind}
-      {...{db,course,data,busy,setBusy,saved,...editing}} chapterId={chapter} close={()=>setEditing(null)}/>}
-    {data && !editing && <>
-      {!admin && <div className="amProgress">
-        <span>{count} / {data.lectures.length} complete</span>
-        <progress value={count} max={data.lectures.length || 1} aria-label="Lectures completed"/>
-      </div>}
-      <div className="spread amFilters">
-        <div className="row">{["Lessons","Notes"].map(t=><button key={t} className="quiet" aria-pressed={section===t}
-          onClick={()=>switchSection(t)}>{t} · {t==="Lessons"?data.lectures.length:data.notes.length}</button>)}</div>
-        <input type="search" value={query} aria-label="Search course content" placeholder={lessonTab?"Search all lectures":"Search notes"}
-          onChange={e=>setQuery(e.target.value)}/>
+  if (media?.kind === "lecture" && hosted6(media.row.video_reference))
+    return (
+      <LecturePlayer
+        db={db}
+        course={course}
+        row={media.row}
+        close={() => {
+          setMedia(null);
+          top();
+        }}
+      />
+    );
+  if (media && remote(media.row[kinds[media.kind].field]))
+    return (
+      <ManagedFile
+        {...{ db, course, media }}
+        close={() => {
+          setMedia(null);
+          top();
+        }}
+      />
+    );
+  if (media)
+    return (
+      <Viewer
+        {...{ db, course, media }}
+        close={() => {
+          setMedia(null);
+          top();
+        }}
+      />
+    );
+  const chapterRow = data?.chapters.find((c) => c.id === chapter);
+  const filter = query.trim().toLowerCase();
+  const lessons =
+    data?.lectures.filter(
+      (l) => l.chapter_id === chapter && l.title.toLowerCase().includes(filter),
+    ) || [];
+  const notes =
+    data?.notes.filter(
+      (n) =>
+        (!n.aimers_chapter_id || n.aimers_chapter_id === chapter) &&
+        n.title.toLowerCase().includes(filter),
+    ) || [];
+  const count = data?.lectures.filter((l) => data.done[l.id]).length || 0;
+  const lessonTab = section === "Lessons";
+  function switchSection(to) {
+    setSection(to);
+    setQuery("");
+    setOK("");
+  }
+  return (
+    <section className="amCourse">
+      <div className="spread">
+        <button
+          className="link"
+          disabled={busy}
+          onClick={() => {
+            if (editing) setEditing(null);
+            else back();
+          }}
+        >
+          {editing
+            ? "← Course content"
+            : admin
+              ? "← Admin dashboard"
+              : "← My courses"}
+        </button>
+        {!editing && (
+          <button
+            className="quiet"
+            disabled={busy}
+            onClick={() => refresh(chapter)}
+          >
+            Refresh course
+          </button>
+        )}
       </div>
-      {lessonTab && !data.chapters.length && <div className="box">
-        <h3>No chapters yet</h3><p>{admin?"Choose Add chapter first. You can also upload course notes now.":"Your teacher hasn’t added chapters yet. Check Notes for PDFs."}</p>
-      </div>}
-      {lessonTab && !!data.chapters.length && <div className="amContents">
-        <aside className="box">
-          <small>Chapters · {data.chapters.length}</small>
-          <div className="amChapters">
-            {data.chapters.map((c,i)=><button key={c.id} className="amChapter" aria-pressed={!filter && c.id===chapter}
-              onClick={()=>{setChapter(c.id);setQuery("");setOK("");}}>
-              <span>{String(i+1).padStart(2,"0")}</span>{c.title}</button>)}
-          </div>
-        </aside>
-        <article className="box">
-          <div className="spread"><h3>{filter?"Search results":chapterRow?.title}</h3>
-            {admin && !filter && chapterRow && <button className="link" onClick={()=>edit("chapter",chapterRow)}>Edit chapter</button>}</div>
-          {!lessons.length && <p>{filter?"No matching lectures.":admin?"Select Add lecture to start this chapter.":"No lectures in this chapter yet."}</p>}
-          {lessons.map((l,i)=><div className="amItem" key={l.id}>
-            <div>
-              {filter && <p className="fine">{data.chapters.find(c=>c.id===l.chapter_id)?.title}</p>}
-              {admin ? <h4>{i+1}. {l.title}</h4> :
-                <label className="lesson"><input type="checkbox" checked={!!data.done[l.id]} disabled={busy} onChange={()=>mark(l.id)}/>{l.title}</label>}
-              {!localPath(course,"lecture",l.video_reference) && <p className="fine">Video not attached</p>}
+      <div className="amTop">
+        <small>
+          {admin ? "Manage content" : "My classroom"} ·{" "}
+          {course.is_published ? "Published" : "Draft"}
+        </small>
+        <h1>{course.title}</h1>
+        {course.description && <p>{course.description}</p>}
+      </div>
+      {data && !editing && admin && (
+        <div className="row amTools">
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => edit("chapter")}
+          >
+            Add chapter
+          </button>
+          <button
+            className="quiet"
+            disabled={busy || !data.chapters.length}
+            onClick={() => edit("lecture")}
+          >
+            Add lecture
+          </button>
+          <button
+            className="quiet"
+            disabled={busy}
+            onClick={() => edit("note")}
+          >
+            Upload PDF
+          </button>
+        </div>
+      )}
+      <Note>{ok}</Note>
+      <Note error>{err}</Note>
+      {!data && !err && <p role="status">Loading course…</p>}
+      {data && editing && admin && (
+        <MaterialForm
+          key={editing.item?.id || editing.kind}
+          {...{ db, course, data, busy, setBusy, saved, ...editing }}
+          chapterId={chapter}
+          close={() => setEditing(null)}
+        />
+      )}
+      {data && !editing && (
+        <>
+          {!admin && (
+            <div className="amProgress">
+              <span>
+                {count} / {data.lectures.length} complete
+              </span>
+              <progress
+                value={count}
+                max={data.lectures.length || 1}
+                aria-label="Lectures completed"
+              />
             </div>
+          )}
+          <div className="spread amFilters">
             <div className="row">
-              {localPath(course,"lecture",l.video_reference) && <button className="quiet" onClick={()=>read("lecture",l)}>Play</button>}
-              {admin && <button className="link" aria-label={"Edit lecture "+l.title} onClick={()=>edit("lecture",l)}>Edit</button>}
+              {["Lessons", "Notes"].map((t) => (
+                <button
+                  key={t}
+                  className="quiet"
+                  aria-pressed={section === t}
+                  onClick={() => switchSection(t)}
+                >
+                  {t} · {t === "Lessons" ? lessons.length : notes.length}
+                </button>
+              ))}
             </div>
-          </div>)}
-        </article>
-      </div>}
-      {!lessonTab && <article className="box">
-        <small>Course notes</small>
-        {!notes.length && <p>{filter?"No matching notes.":admin?"Choose Upload PDF to share your first note.":"No PDFs have been added yet."}</p>}
-        {notes.map(n=><div key={n.id} className="amItem">
-          <div><h4>{n.title}</h4>{!localPath(course,"note",n.file_reference) && <p className="fine">PDF not attached</p>}</div>
-          <div className="row">{localPath(course,"note",n.file_reference) && <button className="quiet" onClick={()=>read("note",n)}>Open PDF</button>}
-            {admin && <button className="link" aria-label={"Edit note "+n.title} onClick={()=>edit("note",n)}>Edit</button>}</div>
-        </div>)}
-      </article>}
-    </>}
-  </section>;
-}
-
-function Admin({db, data, refresh, openCourse}) {
-  const {students, courses, enrollments} = data;
-  const [studentId, setStudent] = useState("");
-  const [courseId, setCourse] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const student = students.find(s=>s.id===studentId);
-  const course = courses.find(c=>c.id===courseId);
-  const existing = enrollments.find(e=>e.student_id===studentId && e.course_id===courseId);
-  const active = !!existing?.is_active;
-  async function change(q, success, form) {
-    if (busy) return;
-    setBusy(true); setMessage(""); setError("");
-    try {
-      const {data: record, error: err} = await q.select("id").single();
-      if (err || !record) throw err;
-      form?.reset();
-      await refresh();
-      setMessage(success);
-    } catch(e) { setError(problem(e)); }
-    finally { setBusy(false); }
-  }
-  function newCourse(e) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const title = String(f.get("title")).trim();
-    if (!title) {setError("Enter a course title."); return;}
-    change(db.from("courses").insert({title,description:String(f.get("description")).trim(),is_published:false}),
-      "Draft created. Publish it when you’re ready.", e.currentTarget);
-  }
-  function setAccess() {
-    if (!student?.is_active || !course || busy) return;
-    if (active && !window.confirm("Revoke this student’s access to " + course.title + "?")) return;
-    const q = existing
-      ? db.from("enrollments").update({is_active: !active}).eq("id", existing.id)
-      : db.from("enrollments").insert({student_id:studentId,course_id:courseId,is_active:true});
-    change(q, active ? "Course access revoked." : "Course access granted.");
-  }
-  return <>
-    <div className="stats">
-      <div><strong>{students.length}</strong>Student accounts</div>
-      <div><strong>{courses.filter(c=>c.is_published).length}</strong>Published courses</div>
-      <div><strong>{enrollments.filter(e=>e.is_active).length}</strong>Active enrolments</div>
-    </div>
-    <Note error>{error}</Note><Note>{message}</Note>
-    <div className="split">
-      <section className="box"><small>Enrolments</small><h2>Course access</h2>
-        <p>Create accounts in Supabase → Authentication → Users. Match the student’s User UID before granting access.</p>
-        <label>Student<select value={studentId} disabled={busy} onChange={e=>{setStudent(e.target.value);setMessage("");}}>
-          <option value="">Select student</option>
-          {students.map(s=><option key={s.id} value={s.id}>{s.full_name?.trim() || "Student"} · {s.id.slice(0,8)}{s.is_active ? "" : " (inactive)"}</option>)}
-        </select></label>
-        {student && <p className="uid">UID · {student.id}</p>}
-        <label>Course<select value={courseId} disabled={busy} onChange={e=>{setCourse(e.target.value);setMessage("");}}>
-          <option value="">Select course</option>
-          {courses.map(c=><option key={c.id} value={c.id}>{c.title}{c.is_published ? "" : " (draft)"}</option>)}
-        </select></label>
-        {student && course && <p>{!student.is_active ? "Student is inactive." : !course.is_published ? "Students can only open published courses." : active ? "This student has access." : "For paid courses, verify payment before granting access."}</p>}
-        <button className={active ? "quiet wide" : "primary wide"} disabled={busy || !student?.is_active || !course || (!active && !course.is_published)} onClick={setAccess}>
-          {active ? "Revoke access" : "Grant access"}</button>
-      </section>
-      <form className="box" onSubmit={newCourse}><small>New course</small><h2>Create a draft</h2>
-        <label>Course title<input name="title" placeholder="e.g. Mathematics basics" required maxLength={100}/></label>
-        <label>Description<textarea rows="3" name="description" placeholder="What will students learn?" maxLength={800}/></label>
-        <button disabled={busy} className="primary wide">Save draft</button>
-      </form>
-    </div>
-    <section className="box list"><small>Course library · {courses.length}</small>
-      {!courses.length && <p>No courses yet. Start with one test draft.</p>}
-      {courses.map(c => <div key={c.id} className="spread line">
-        <div><h3>{c.title}</h3><p>{c.is_published ? "Published" : "Draft"}</p></div>
-        <div className="row">
-        <button disabled={busy} className="primary" onClick={()=>openCourse(c)}>Manage content</button>
-        <button disabled={busy} className="quiet" onClick={()=>{
-          if(c.is_published && !window.confirm("Hide this course from enrolled students?")) return;
-          change(db.from("courses").update({is_published:!c.is_published}).eq("id",c.id), c.is_published ? "Course unpublished." : "Course published.");
-        }}>{c.is_published ? "Unpublish" : "Publish"}</button></div>
-      </div>)}
+            <input
+              type="search"
+              value={query}
+              aria-label="Search course content"
+              placeholder={lessonTab ? "Search this topic" : "Search notes"}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          {lessonTab && !data.chapters.length && (
+            <div className="box">
+              <h3>No chapters yet</h3>
+              <p>
+                {admin
+                  ? "Choose Add chapter first. You can also upload course notes now."
+                  : "Your teacher hasn’t added chapters yet. Check Notes for PDFs."}
+              </p>
+            </div>
+          )}
+          {lessonTab && !!data.chapters.length && (
+            <div
+              className={
+                "amContents" +
+                (data.chapters.length === 1 && chapterRow?.aimers_flat
+                  ? " flat"
+                  : "")
+              }
+            >
+              <aside className="box">
+                <small>Topics · {data.chapters.length}</small>
+                <div className="amChapters">
+                  {data.chapters.map((c, i) => (
+                    <button
+                      key={c.id}
+                      className="amChapter"
+                      aria-pressed={c.id === chapter}
+                      onClick={() => {
+                        setChapter(c.id);
+                        setQuery("");
+                        setOK("");
+                      }}
+                    >
+                      <span>{String(i + 1).padStart(2, "0")}</span>
+                      {c.title}
+                    </button>
+                  ))}
+                </div>
+              </aside>
+              <article className="box">
+                <div className="spread">
+                  <h3>{filter ? "Search results" : chapterRow?.title}</h3>
+                  {admin && !filter && chapterRow && (
+                    <button
+                      className="link"
+                      onClick={() => edit("chapter", chapterRow)}
+                    >
+                      Edit chapter
+                    </button>
+                  )}
+                </div>
+                {!lessons.length && (
+                  <p>
+                    {filter
+                      ? "No matching lectures."
+                      : admin
+                        ? "Select Add lecture to start this chapter."
+                        : "No lectures in this chapter yet."}
+                  </p>
+                )}
+                {lessons.map((l, i) => (
+                  <div className="amItem" key={l.id}>
+                    <div>
+                      {filter && (
+                        <p className="fine">
+                          {
+                            data.chapters.find((c) => c.id === l.chapter_id)
+                              ?.title
+                          }
+                        </p>
+                      )}
+                      {admin ? (
+                        <h4>
+                          {i + 1}. {l.title}
+                        </h4>
+                      ) : (
+                        <label className="lesson">
+                          <input
+                            type="checkbox"
+                            checked={!!data.done[l.id]}
+                            disabled={busy}
+                            onChange={() => mark(l.id)}
+                          />
+                          {l.title}
+                        </label>
+                      )}
+                      {!(
+                        hosted6(l.video_reference) ||
+                        remote(l.video_reference) ||
+                        localPath(course, "lecture", l.video_reference)
+                      ) && (
+                        <p className="fine">
+                          {l.video_reference?.startsWith("pending5:")
+                            ? "Telegram indexed · copy pending"
+                            : "Video not attached"}
+                        </p>
+                      )}
+                    </div>
+                    <div className="row">
+                      {admin && hosted6(l.video_reference) && (
+                        <button
+                          className="link"
+                          disabled={busy}
+                          onClick={() => visibility6(l)}
+                        >
+                          {l.video_reference.startsWith("hide6:")
+                            ? "Show lecture"
+                            : "Hide lecture"}
+                        </button>
+                      )}
+                      {(hosted6(l.video_reference) ||
+                        remote(l.video_reference) ||
+                        localPath(course, "lecture", l.video_reference)) && (
+                        <button
+                          className="quiet"
+                          onClick={() => read("lecture", l)}
+                        >
+                          Play
+                        </button>
+                      )}
+                      {admin && (
+                        <button
+                          className="link"
+                          aria-label={"Edit lecture " + l.title}
+                          onClick={() => edit("lecture", l)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </article>
+            </div>
+          )}
+          {!lessonTab && (
+            <article className="box">
+              {data.chapters.length > 1 && (
+                <label>
+                  Topic
+                  <select
+                    value={chapter}
+                    onChange={(e) => {
+                      setChapter(e.target.value);
+                      setQuery("");
+                    }}
+                  >
+                    {data.chapters.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <small>
+                {chapterRow && !chapterRow.aimers_flat
+                  ? chapterRow.title + " · "
+                  : ""}
+                Notes
+              </small>
+              {!notes.length && (
+                <p>
+                  {filter
+                    ? "No matching notes."
+                    : admin
+                      ? "Choose Upload PDF to share your first note."
+                      : "No PDFs in this topic yet."}
+                </p>
+              )}
+              {notes.map((n) => (
+                <div key={n.id} className="amItem">
+                  <div>
+                    <h4>{n.title}</h4>
+                    {!(
+                      remote(n.file_reference) ||
+                      localPath(course, "note", n.file_reference)
+                    ) && (
+                      <p className="fine">
+                        {n.file_reference?.startsWith("pending5:")
+                          ? "Telegram indexed · copy pending"
+                          : "PDF not attached"}
+                      </p>
+                    )}
+                  </div>
+                  <div className="row">
+                    {(remote(n.file_reference) ||
+                      localPath(course, "note", n.file_reference)) && (
+                      <button className="quiet" onClick={() => read("note", n)}>
+                        Open PDF
+                      </button>
+                    )}
+                    {admin && (
+                      <button
+                        className="link"
+                        aria-label={"Edit note " + n.title}
+                        onClick={() => edit("note", n)}
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </article>
+          )}
+        </>
+      )}
     </section>
-  </>;
+  );
 }
 
-function Dashboard({db, user, profile, signOut, go}) {
-  const admin = profile.role === "admin";
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [course, setCourse] = useState(null);
-  const [pending, setPending] = useState(false);
-  const seq = useRef(0);
-  async function load() {
-    const request = ++seq.current;
-    setPending(true); setError("");
-    try {
-      const courseList = db.from("courses").select("id,title,description,is_published").order("title");
-      const access = db.from("enrollments").select("id,course_id,student_id,is_active");
-      const [courses, enrollments, students] = await Promise.all([
-        rows(admin ? courseList : courseList.eq("is_published",true)),
-        rows(admin ? access : access.eq("student_id",user.id).eq("is_active",true)),
-        admin ? rows(db.from("profiles").select("id,full_name,is_active").eq("role","student").order("full_name")) : []
-      ]);
-      const ids = new Set(enrollments.map(e=>e.course_id));
-      if (request === seq.current) setData({courses:admin ? courses : courses.filter(c=>ids.has(c.id)), students, enrollments});
-    } catch (e) { if (request === seq.current) {setData(null);setError(problem(e));} }
-    finally { if (request === seq.current) setPending(false); }
-  }
-  useEffect(()=>{load();return ()=>{seq.current++;};},[user.id, admin, db]);
-  const courseBack=React.useCallback(()=>{setCourse(null);window.scrollTo(0,0);load();},[db,user.id,admin]);
-  if (course) return <Classroom key={course.id} db={db} user={user} course={course} admin={admin} back={courseBack}/>;
-  return <section>
-    <div className="spread">
-      <div><small><span className="mark"/> {admin ? "Academy management" : "My learning"}</small>
-        <h1>{admin ? "Admin dashboard" : "Student dashboard"}</h1>
-        <p>{profile.full_name?.trim() ? profile.full_name+" · " : ""}{user.email}</p>
-      </div>
-      <div className="row"><button className="quiet" disabled={pending} onClick={load}>Refresh</button>
-      <button className="quiet" onClick={signOut}>Sign out</button></div>
+const fmt = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+const stamp = (t) => (t ? fmt.format(new Date(t)) + " IST" : "Lifetime");
+const istField = (t) => new Date(t + 19800000).toISOString().slice(0, 16);
+const active = (e, now) =>
+  !!e?.enabled && (!e.expires || Date.parse(e.expires) > now);
+const stateOf = (e, now) =>
+  !e.enabled
+    ? "Revoked"
+    : !active(e, now)
+      ? "Expired"
+      : e.expires
+        ? "Active"
+        : "Lifetime";
+const norm = (v) =>
+  String(v ?? "")
+    .toLowerCase()
+    .trim();
+const labels = {
+  approve: "Approved",
+  reject: "Rejected",
+  grant: "Access saved",
+  revoke: "Access revoked",
+  promote: "Admin added",
+  demote: "Admin removed",
+  pause: "Account paused",
+  resume: "Account restored",
+  save: "Course saved",
+  publish: "Published",
+  unpublish: "Unpublished",
+  sync: "Import queued",
+  pair: "Importer paired",
+  unpair: "Importer disconnected",
+  request: "Request sent",
+  cancel: "Request cancelled",
+  "import finish": "Import finished",
+  "import error": "Import interrupted",
+};
+async function portal(db, op, args = {}) {
+  const { data, error } = await db.rpc("aimers_portal5", { op, args });
+  if (error) throw error;
+  return data;
+}
+function explain(e) {
+  const msg = String(e?.message || "");
+  return msg.startsWith("AIMERS: ")
+    ? msg.slice(8)
+    : e?.code === "PGRST202"
+      ? "Install the combined AIMERS 6 SQL update first."
+      : e?.code === "23505"
+        ? "This entry already exists. Refresh and try again."
+        : problem(e);
+}
+function exportCSV(lines) {
+  const cell = (x) => {
+    let v = String(x ?? "");
+    if (/^\s*[=+@-]|^[\t\r\n]/.test(v)) v = "'" + v;
+    return '"' + v.replaceAll('"', '""') + '"';
+  };
+  const url = URL.createObjectURL(
+    new Blob(
+      ["\ufeff" + lines.map((row) => row.map(cell).join(",")).join("\r\n")],
+      { type: "text/csv;charset=utf-8" },
+    ),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "AIMERS-access.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function Badge({ children, tone = "" }) {
+  return <span className={"vbadge " + tone}>{children}</span>;
+}
+function Empty({ children }) {
+  return (
+    <div className="vempty">
+      <Inbox size={25} />
+      <p>{children}</p>
     </div>
-    <Note error>{error}</Note>
-    {!data && pending && <p role="status">Loading courses…</p>}
-    {data && (admin ? <Admin db={db} data={data} refresh={load} openCourse={setCourse}/> : <>
-      <div className="spread sectiontop"><h2>My courses</h2><button className="link" onClick={()=>go("Practice")}>Quick practice →</button></div>
-      {!data.courses.length && <div className="box"><h3>No courses assigned yet</h3><p>Your teacher can assign a published course to your account. Tap Refresh once access is granted.</p></div>}
-      <div className="tiles">{data.courses.map(c=><article className="box" key={c.id}>
-        <small>Enrolled</small><h2>{c.title}</h2><p>{c.description}</p>
-        <button className="primary" onClick={()=>setCourse(c)}>Open course →</button>
-      </article>)}</div>
-    </>)}
-  </section>;
+  );
+}
+function UserLabel({ person, mail }) {
+  const email = mail || person?.email || "Unknown";
+  return (
+    <div className="vperson">
+      <span aria-hidden="true">
+        {(person?.full_name?.trim() || email).slice(0, 1).toUpperCase()}
+      </span>
+      <div>
+        <b>{person?.full_name || "Student"}</b>
+        <div className="vsub">{email}</div>
+      </div>
+    </div>
+  );
+}
+function Dialog({ title, children, close, busy }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      className="vdialog"
+      aria-label={title}
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="spread">
+        <h2>{title}</h2>
+        <button
+          className="quiet"
+          disabled={busy}
+          aria-label="Close"
+          onClick={close}
+        >
+          <X size={17} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+function CourseForm({ c, owner, busy, run }) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        run("save", {
+          course: c?.id,
+          title: f.get("title"),
+          description: f.get("description"),
+          link: f.get("telegram") || null,
+        });
+      }}
+    >
+      <label>
+        Course title
+        <input
+          name="title"
+          maxLength={160}
+          defaultValue={c?.title}
+          placeholder="e.g. Nursing foundations"
+          required
+        />
+      </label>
+      <label>
+        Description
+        <textarea
+          aria-label="Description"
+          rows={4}
+          name="description"
+          maxLength={4000}
+          defaultValue={c?.description || ""}
+          placeholder="What will students learn?"
+        />
+      </label>
+      {owner && (!c?.source || c.source.state === "error") && (
+        <>
+          <label>
+            Telegram group link (optional)
+            <input
+              type="url"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck="false"
+              name="telegram"
+              placeholder="https://t.me/+…"
+            />
+          </label>
+          <p className="vsub">
+            Leave empty for manual links. A group you manage can be queued here.
+            A separate importer must run. A linked group cannot be swapped.
+          </p>
+        </>
+      )}
+      {c?.is_published && (
+        <p className="vsub">
+          This course stays published. Students see edits immediately.
+        </p>
+      )}
+      <button className="primary wide" disabled={busy}>
+        {c ? "Save changes" : "Create draft"}
+      </button>
+    </form>
+  );
+}
+function AccessForm({
+  model,
+  students,
+  courses,
+  busy,
+  run,
+  now,
+  people,
+  access,
+}) {
+  const { request: r, entry: e, person: p } = model;
+  const [who, setWho] = useState(r?.student || e?.student || p?.id || ""),
+    [cid, setCourse] = useState(r?.course || e?.course || "");
+  const [mode, set] = useState(e && !e.expires ? "lifetime" : "until");
+  const [until, change] = useState(
+    istField(
+      e?.expires && Date.parse(e.expires) > now
+        ? Date.parse(e.expires)
+        : now + 30 * 86400000,
+    ),
+  );
+  const old = access.find((x) => x.student === who && x.course === cid);
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const args = { period: mode, student: who, course: cid };
+        if (mode === "until") args.expires = until + ":00+05:30";
+        if (r) args.id = r.id;
+        run(r ? "approve" : "grant", args);
+      }}
+    >
+      {who ? (
+        <div style={{ marginTop: 18 }}>
+          <UserLabel person={people[who]} mail={r?.email} />
+        </div>
+      ) : null}
+      {!r && !e && !p && (
+        <label>
+          Student
+          <select value={who} onChange={(e) => setWho(e.target.value)} required>
+            <option value="">Choose account</option>
+            {students
+              .filter((p) => p.is_active && p.verified)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.email}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {r || e ? (
+        <p>
+          <strong>{courses.find((c) => c.id === cid)?.title}</strong>
+        </p>
+      ) : (
+        <label>
+          Course
+          <select
+            value={cid}
+            onChange={(e) => setCourse(e.target.value)}
+            required
+          >
+            <option value="">Choose course</option>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {old && (
+        <p className="vsub">
+          Existing access · {stateOf(old, now)}{" "}
+          {old.expires && stamp(old.expires)}
+        </p>
+      )}
+      <label>
+        Access period
+        <select
+          aria-label="Access period"
+          value={mode}
+          onChange={(e) => set(e.target.value)}
+        >
+          <option value="until">Custom expiry</option>
+          <option value="lifetime">Lifetime</option>
+        </select>
+      </label>
+      {mode === "until" ? (
+        <>
+          <label>
+            Access ends at (India time)
+            <input
+              type="datetime-local"
+              value={until}
+              onChange={(e) => change(e.target.value)}
+              min={istField(now + 60000)}
+              required
+            />
+          </label>
+          <div className="row shortcuts">
+            {[30, 90, 180, 365].map((d) => (
+              <button
+                key={d}
+                className="quiet"
+                type="button"
+                onClick={() => change(istField(now + d * 86400000))}
+              >
+                {d} days
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p>Access stays active until revoked.</p>
+      )}
+      <button className="primary wide" disabled={busy}>
+        {r ? "Approve enrollment" : "Save access"}
+      </button>
+    </form>
+  );
+}
+function Dashboard({ db, user, profile, signOut, go, browse = false }) {
+  const [d, put] = useState(null),
+    [loading, loadingSet] = useState(true),
+    [failure, fail] = useState(""),
+    [success, say] = useState("");
+  const [tab, select] = useState(
+    profile.role === "admin"
+      ? browse
+        ? "Courses"
+        : "Requests"
+      : browse
+        ? "Browse"
+        : "My courses",
+  );
+  const [query, search] = useState(""),
+    [filter, filterBy] = useState("All"),
+    [limit, show] = useState(25);
+  const [modal, dialog] = useState(null),
+    [courseId, open] = useState(null),
+    [busy, wait] = useState(false);
+  const [time, tick] = useState(Date.now()),
+    [secret, showKey] = useState("");
+  const seq = useRef(0),
+    lock = useRef(false);
+  const admin = profile.role === "admin";
+  const now = time + (d?.delta || 0);
+  function switchTo(t) {
+    select(t);
+    search("");
+    filterBy("All");
+    show(25);
+    say("");
+    fail("");
+    showKey("");
+  }
+  async function reload(quiet = false) {
+    const n = ++seq.current;
+    if (!quiet) loadingSet(true);
+    try {
+      const data = await portal(db, "dashboard");
+      if (n !== seq.current) return;
+      if (data.admin !== admin) {
+        location.reload();
+        return;
+      }
+      put({ ...data, delta: Date.parse(data.now) - Date.now() });
+      tick(Date.now());
+      if (!quiet) fail("");
+    } catch (e) {
+      if (n === seq.current) {
+        fail(explain(e));
+        if (String(e.message).startsWith("AIMERS:")) put(null);
+      }
+    } finally {
+      if (n === seq.current) loadingSet(false);
+    }
+  }
+  useEffect(() => {
+    reload();
+    const focus = () => {
+      if (!document.hidden && !lock.current) reload(true);
+    };
+    const timer = setInterval(focus, 45000);
+    window.addEventListener("focus", focus);
+    document.addEventListener("visibilitychange", focus);
+    return () => {
+      seq.current++;
+      clearInterval(timer);
+      window.removeEventListener("focus", focus);
+      document.removeEventListener("visibilitychange", focus);
+    };
+  }, [db, user.id, admin]);
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1000 * 10);
+    return () => clearInterval(id);
+  }, []);
+  function choose(x) {
+    dialog(x);
+    fail("");
+    say("");
+  }
+  async function run(op, args = {}, confirmText = "") {
+    if (lock.current || (confirmText && !window.confirm(confirmText))) return;
+    lock.current = true;
+    wait(true);
+    fail("");
+    say("");
+    try {
+      const result = await portal(db, op, args);
+      dialog(null);
+      if (op === "save") switchTo("Courses");
+      if (op === "promote") switchTo("Admins");
+      if (op === "pair" || op === "unpair") showKey(result?.token || "");
+      say(labels[op] || "Saved");
+      await reload(true);
+    } catch (e) {
+      fail(explain(e));
+    } finally {
+      lock.current = false;
+      wait(false);
+    }
+  }
+  if (!d)
+    return (
+      <div className="box">
+        <h2>{loading ? "Opening your dashboard…" : "Dashboard unavailable"}</h2>
+        <Note error>{failure}</Note>
+        <div className="row">
+          <button className="quiet" onClick={() => reload()}>
+            Retry
+          </button>
+          <button className="link" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    );
+  const { courses, access, requests, owner } = d;
+  const people = Object.fromEntries(d.people.map((p) => [p.id, p])),
+    titles = Object.fromEntries(courses.map((c) => [c.id, c.title]));
+  const students = d.people.filter((p) => p.role === "student"),
+    admins = d.people.filter((p) => p.role === "admin");
+  const pending = requests.filter((r) => r.state === "pending"),
+    assigned = access.filter((e) => active(e, now));
+  const current = courses.find((c) => c.id === courseId);
+  const enrolled = (id) =>
+    assigned.find((e) => e.course === id && e.student === user.id);
+  if (current && (admin || enrolled(courseId)))
+    return (
+      <Classroom
+        key={current.id}
+        db={db}
+        user={user}
+        course={current}
+        admin={admin}
+        back={() => {
+          open(null);
+          reload(true);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  const match = (...vals) =>
+    !norm(query) || vals.some((v) => norm(v).includes(norm(query)));
+  const fits = (v) => filter === "All" || filter === v;
+  const selectedAccess = access.filter(
+    (e) =>
+      match(
+        people[e.student]?.email,
+        people[e.student]?.full_name,
+        titles[e.course],
+      ) &&
+      (filter === "Expiring soon"
+        ? active(e, now) &&
+          e.expires &&
+          Date.parse(e.expires) < now + 7 * 86400000
+        : fits(stateOf(e, now))),
+  );
+  const reqs = requests.filter(
+    (r) =>
+      match(r.email, people[r.student]?.full_name, titles[r.course]) &&
+      (filter === "All" ? r.state === "pending" : r.state === filter),
+  );
+  const grid = admin
+    ? courses.filter(
+        (c) =>
+          match(c.title, c.description) &&
+          fits(c.is_published ? "Published" : "Draft"),
+      )
+    : courses.filter(
+        (c) =>
+          match(c.title, c.description) && (tab === "Browse" || enrolled(c.id)),
+      );
+  const peopleList = (tab === "Admins" ? admins : students).filter(
+    (p) =>
+      match(p.email, p.full_name, p.id) &&
+      fits(p.is_active ? "Active" : "Paused"),
+  );
+  const menus = admin
+    ? [
+        ["Requests", Inbox],
+        ["Courses", BookOpen],
+        ["Students", GraduationCap],
+        ["Access", KeyRound],
+        ["Admins", ShieldCheck],
+        ["Activity", History],
+        ...(owner ? [["Telegram", Send]] : []),
+      ]
+    : [
+        ["My courses", BookOpen],
+        ["Browse", LayoutGrid],
+      ];
+  const options = {
+    Requests: ["approved", "rejected", "cancelled"],
+    Courses: ["Published", "Draft"],
+    Students: ["Active", "Paused"],
+    Access: ["Active", "Lifetime", "Expired", "Expiring soon", "Revoked"],
+  }[tab];
+  const count =
+    {
+      Requests: reqs.length,
+      Access: selectedAccess.length,
+      Students: peopleList.length,
+      Admins: peopleList.length,
+      Courses: grid.length,
+      "My courses": grid.length,
+      Browse: grid.length,
+    }[tab] || 0;
+  const courseBlock = (c) => {
+    const entry = access.find(
+      (e) => e.course === c.id && e.student === user.id,
+    );
+    const request = requests.find(
+      (r) => r.course === c.id && r.student === user.id,
+    );
+    const ok = enrolled(c.id);
+    return (
+      <article className="box vcourse" key={c.id}>
+        <div className="spread">
+          <span className="tilemark">
+            <BookOpen size={20} />
+          </span>
+          <Badge
+            tone={admin ? (c.is_published ? "good" : "") : ok ? "good" : "wait"}
+          >
+            {admin
+              ? c.is_published
+                ? "Published"
+                : "Draft"
+              : ok
+                ? "Enrolled"
+                : request?.state === "pending"
+                  ? "Pending"
+                  : entry
+                    ? stateOf(entry, now)
+                    : request?.state === "rejected"
+                      ? "Declined"
+                      : "Available"}
+          </Badge>
+        </div>
+        <h3>{c.title}</h3>
+        <p className="desc">{c.description || "No description yet."}</p>
+        {admin ? (
+          <>
+            <p className="vsub">
+              {assigned.filter((e) => e.course === c.id).length} active
+              enrollments
+            </p>
+            {c.source && (
+              <div className="vsub">
+                <b>Telegram · {c.source.state}</b>
+                <br />
+                {c.source.ready} of {c.source.files} files ready ·{" "}
+                {c.source.skipped} skipped
+                <br />
+                {c.source.info}
+                {owner && (
+                  <div style={{ overflowWrap: "anywhere", userSelect: "text" }}>
+                    Course ID · {c.id}
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="row vbtns">
+              <button className="primary" onClick={() => open(c.id)}>
+                Manage content
+              </button>
+              <button
+                className="quiet"
+                onClick={() => choose({ kind: "edit", c })}
+              >
+                Edit details
+              </button>
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() =>
+                  run(
+                    c.is_published ? "unpublish" : "publish",
+                    { course: c.id },
+                    (c.is_published ? "Hide " : "Publish ") + c.title + "?",
+                  )
+                }
+              >
+                {c.is_published ? "Unpublish" : "Publish"}
+              </button>
+              {owner && c.source && (
+                <button
+                  className="link"
+                  disabled={busy}
+                  onClick={() => run("sync", { course: c.id })}
+                >
+                  Sync group
+                </button>
+              )}
+            </div>
+          </>
+        ) : ok ? (
+          <>
+            <p className="vsub">
+              {ok.expires ? "Ends " + stamp(ok.expires) : "Lifetime access"}
+            </p>
+            <button className="primary" onClick={() => open(c.id)}>
+              Open course →
+            </button>
+          </>
+        ) : request?.state === "pending" ? (
+          <>
+            <p className="vsub">Waiting for academy approval.</p>
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={() =>
+                run(
+                  "cancel",
+                  { id: request.id },
+                  "Cancel this enrollment request?",
+                )
+              }
+            >
+              Cancel request
+            </button>
+          </>
+        ) : (
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => run("request", { course: c.id })}
+          >
+            {entry ? "Request access again" : "Enroll in course"}
+          </button>
+        )}
+      </article>
+    );
+  };
+  const role = (op, p) =>
+    run(
+      op,
+      { student: p.id, email: p.email },
+      {
+        promote: "Give full course and student management access to ",
+        demote: "Remove administrator access for ",
+        pause: "Pause access for ",
+        resume: "Restore access for ",
+      }[op] +
+        p.email +
+        "?",
+    );
+  return (
+    <section className="v5">
+      <div className="spread vtop">
+        <div>
+          <small>
+            <span className="mark" />{" "}
+            {owner ? "Owner" : admin ? "Administrator" : "Student"} ·{" "}
+            {user.email}
+          </small>
+          <h1>{admin ? "Admin panel" : "Course library"}</h1>
+        </div>
+        <div className="row">
+          <button
+            className="quiet"
+            title="Refresh"
+            aria-label="Refresh dashboard"
+            disabled={loading || busy}
+            onClick={() => reload()}
+          >
+            <RefreshCw size={17} />
+          </button>
+          <button className="quiet" onClick={signOut}>
+            Sign out
+          </button>
+          {admin && (
+            <button className="primary" onClick={() => choose({ kind: "new" })}>
+              <Plus size={18} />
+              New course
+            </button>
+          )}
+        </div>
+      </div>
+      {admin && (
+        <div className="vmetrics">
+          {[
+            ["Pending requests", pending.length, Inbox, "Requests"],
+            [
+              "Published courses",
+              courses.filter((c) => c.is_published).length,
+              BookOpen,
+              "Courses",
+            ],
+            ["Students", students.length, GraduationCap, "Students"],
+            ["Active enrollments", assigned.length, KeyRound, "Access"],
+          ].map(([name, n, Icon, view]) => (
+            <button key={name} onClick={() => switchTo(view)}>
+              <span>
+                {name}
+                <Icon size={18} />
+              </span>
+              <strong>{n}</strong>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="vtabs">
+        {menus.map(([name, Icon]) => (
+          <button
+            key={name}
+            aria-pressed={tab === name}
+            onClick={() => switchTo(name)}
+          >
+            <Icon size={16} />
+            {name}
+            {name === "Requests" && pending.length > 0 && (
+              <span>{pending.length}</span>
+            )}
+          </button>
+        ))}
+      </div>
+      <Note>{success}</Note>
+      {!modal && <Note error>{failure}</Note>}
+      <div className="spread vbar">
+        <h2>
+          {tab === "Requests"
+            ? "Enrollment requests"
+            : tab === "Access"
+              ? "Course access"
+              : tab === "Admins"
+                ? "Administrators"
+                : tab}
+        </h2>
+        <div className="row">
+          {tab !== "Telegram" && tab !== "Activity" && (
+            <div className="vsearch">
+              <Search size={17} />
+              <input
+                type="search"
+                aria-label="Search"
+                placeholder={
+                  tab === "Courses" || !admin
+                    ? "Search courses"
+                    : "Search name or email"
+                }
+                value={query}
+                onChange={(e) => {
+                  search(e.target.value);
+                  show(25);
+                }}
+              />
+            </div>
+          )}
+          {options && (
+            <select
+              aria-label="Filter"
+              value={filter}
+              onChange={(e) => {
+                filterBy(e.target.value);
+                show(25);
+              }}
+            >
+              <option value="All">
+                {tab === "Requests" ? "Pending" : "All"}
+              </option>
+              {options.map((f) => (
+                <option key={f} value={f}>
+                  {f[0].toUpperCase() + f.slice(1)}
+                </option>
+              ))}
+            </select>
+          )}
+          {tab === "Access" && (
+            <>
+              <button
+                className="quiet"
+                onClick={() =>
+                  exportCSV([
+                    ["Email", "Course", "Status", "Expiry (UTC)"],
+                    ...selectedAccess.map((e) => [
+                      people[e.student]?.email,
+                      titles[e.course],
+                      stateOf(e, now),
+                      e.expires || "Lifetime",
+                    ]),
+                  ])
+                }
+              >
+                <Download size={16} />
+                CSV
+              </button>
+              <button
+                className="primary"
+                onClick={() => choose({ kind: "grant" })}
+              >
+                Grant access
+              </button>
+            </>
+          )}
+          {tab === "Admins" && owner && (
+            <button
+              className="primary"
+              onClick={() => choose({ kind: "promote" })}
+            >
+              <UserPlus size={17} />
+              Add admin
+            </button>
+          )}
+        </div>
+      </div>
+      {tab === "Requests" && (
+        <div className="vlist">
+          {!reqs.length && (
+            <Empty>
+              {query
+                ? "No matching requests."
+                : filter === "All"
+                  ? "No pending requests. New enrollments will appear here."
+                  : "No requests with this status."}
+            </Empty>
+          )}
+          {reqs.slice(0, limit).map((r) => (
+            <section key={r.id} className="vline">
+              <UserLabel person={people[r.student]} mail={r.email} />
+              <div>
+                <b>{titles[r.course]}</b>
+                <div className="vsub">{stamp(r.requested)}</div>
+              </div>
+              {r.state === "pending" ? (
+                <div className="row">
+                  <button
+                    className="quiet"
+                    disabled={busy}
+                    onClick={() =>
+                      run(
+                        "reject",
+                        { id: r.id },
+                        "Decline this request from " + r.email + "?",
+                      )
+                    }
+                  >
+                    Reject
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => choose({ kind: "approve", request: r })}
+                  >
+                    <Check size={16} />
+                    Approve
+                  </button>
+                </div>
+              ) : (
+                <Badge>{r.state}</Badge>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+      {(tab === "Courses" || !admin) &&
+        (!grid.length ? (
+          <Empty>
+            {query
+              ? "No matching courses."
+              : tab === "My courses"
+                ? "Your courses will appear here after approval."
+                : "No courses to show."}
+            {tab === "My courses" && (
+              <button className="link" onClick={() => switchTo("Browse")}>
+                Browse courses →
+              </button>
+            )}
+          </Empty>
+        ) : (
+          <div className="vgrid">{grid.slice(0, limit).map(courseBlock)}</div>
+        ))}
+      {(tab === "Students" || tab === "Admins") && (
+        <div className="vlist">
+          {!peopleList.length && <Empty>No matching accounts.</Empty>}
+          {peopleList.slice(0, limit).map((p) => (
+            <section className="vline" key={p.id}>
+              <UserLabel person={p} />
+              <div>
+                <Badge tone={p.is_active ? "good" : "wait"}>
+                  {p.is_active
+                    ? p.owner
+                      ? "Owner"
+                      : p.verified
+                        ? "Verified"
+                        : "Unverified"
+                    : "Paused"}
+                </Badge>
+                {p.role === "student" && (
+                  <div className="vsub">
+                    {assigned.filter((e) => e.student === p.id).length}{" "}
+                    enrollments
+                  </div>
+                )}
+              </div>
+              <div className="row">
+                {p.role === "student" && (
+                  <button
+                    className="quiet"
+                    disabled={busy || !p.is_active || !p.verified}
+                    onClick={() => choose({ kind: "grant", person: p })}
+                  >
+                    Give access
+                  </button>
+                )}
+                {owner && !p.owner && (
+                  <>
+                    {p.role === "admin" && (
+                      <button
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => role("demote", p)}
+                      >
+                        Remove admin
+                      </button>
+                    )}
+                    <button
+                      className="link"
+                      disabled={busy}
+                      onClick={() => role(p.is_active ? "pause" : "resume", p)}
+                    >
+                      {p.is_active ? "Pause" : "Restore"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {tab === "Access" && (
+        <div className="vlist">
+          {!selectedAccess.length && <Empty>No matching enrollments.</Empty>}
+          {selectedAccess.slice(0, limit).map((e) => (
+            <section className="vline" key={e.course + e.student}>
+              <UserLabel person={people[e.student]} />
+              <div>
+                <b>{titles[e.course]}</b>
+                <div className="vsub">
+                  {stateOf(e, now)} {e.expires && "· " + stamp(e.expires)}
+                </div>
+              </div>
+              <div className="row">
+                <button
+                  className="quiet"
+                  onClick={() => choose({ kind: "grant", entry: e })}
+                >
+                  {active(e, now) ? "Edit expiry" : "Renew"}
+                </button>
+                {e.enabled && (
+                  <button
+                    className="link"
+                    disabled={busy}
+                    onClick={() =>
+                      run(
+                        "revoke",
+                        { course: e.course, student: e.student },
+                        "Revoke access to " + titles[e.course] + "?",
+                      )
+                    }
+                  >
+                    Revoke
+                  </button>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {tab === "Activity" && (
+        <div className="vlist">
+          {!d.events.length && (
+            <Empty>Recent administrative actions appear here.</Empty>
+          )}
+          {d.events.map((ev) => (
+            <section key={ev.id} className="vline">
+              <div>
+                <b>{labels[ev.action] || ev.action}</b>
+                <div className="vsub">
+                  {people[ev.actor]?.email || "Telegram importer"}
+                </div>
+              </div>
+              <div>
+                {titles[ev.course] || ""}
+                <div className="vsub">
+                  {people[ev.target]?.email || ev.details}
+                </div>
+              </div>
+              <div className="vsub">{stamp(ev.happened)}</div>
+            </section>
+          ))}
+        </div>
+      )}
+      {tab === "Telegram" && owner && (
+        <article className="box">
+          <div className="spread">
+            <h3>Private group importer</h3>
+            <Badge>{d.paired ? "Key active" : "Not paired"}</Badge>
+          </div>
+          <p>
+            Paste a group link under New course or Edit details. An authorized
+            importer reads the queue and keeps each topic separate. Check
+            progress under Courses.
+          </p>
+          <p>
+            The optional AnonMP4 importer copies approved MP4 sources while it
+            runs. Each upload creates a shareable link. For manual videos, use
+            Courses → Manage content → Add lecture. Upload PDFs separately in
+            the course.
+          </p>
+          <div className="row">
+            <button
+              disabled={busy}
+              className="primary"
+              onClick={() =>
+                run(
+                  "pair",
+                  {},
+                  d.paired ? "Replace the current importer key?" : "",
+                )
+              }
+            >
+              {d.paired ? "Replace key" : "Create importer key"}
+            </button>
+            {d.paired && (
+              <button
+                disabled={busy}
+                className="quiet"
+                onClick={() => run("unpair", {}, "Disconnect importer?")}
+              >
+                Disconnect
+              </button>
+            )}
+          </div>
+          {secret && (
+            <>
+              <label>
+                Importer key · shown once · valid for 30 days
+                <input
+                  type="password"
+                  autoComplete="off"
+                  readOnly
+                  value={secret}
+                  onFocus={(e) => e.target.select()}
+                />
+              </label>
+              <button
+                className="link"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(secret);
+                    say("Key copied. Keep it private.");
+                  } catch {
+                    fail("Select and copy the key manually.");
+                  }
+                }}
+              >
+                Copy key
+              </button>{" "}
+              <button className="link" onClick={() => showKey("")}>
+                Hide key
+              </button>
+            </>
+          )}
+        </article>
+      )}
+      {count > limit && (
+        <button className="quiet wide" onClick={() => show((n) => n + 25)}>
+          Show more · {count - limit} remaining
+        </button>
+      )}
+      {modal && (
+        <Dialog
+          busy={busy}
+          close={() => choose(null)}
+          title={
+            {
+              approve: "Approve enrollment",
+              grant: "Course access",
+              edit: "Edit course",
+              new: "New course",
+              promote: "Add admin",
+            }[modal.kind]
+          }
+        >
+          {["edit", "new"].includes(modal.kind) && (
+            <CourseForm {...{ c: modal.c, owner, busy, run }} />
+          )}
+          {["approve", "grant"].includes(modal.kind) && (
+            <AccessForm
+              {...{
+                model: modal,
+                students,
+                courses,
+                busy,
+                run,
+                now,
+                people,
+                access,
+              }}
+            />
+          )}
+          {modal.kind === "promote" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const email = new FormData(e.currentTarget).get("email");
+                const p = students.find(
+                  (x) =>
+                    norm(x.email) === norm(email) && x.verified && x.is_active,
+                );
+                if (!p)
+                  return fail(
+                    "Ask them to register, verify their email and sign in first. Check the address and account status.",
+                  );
+                role("promote", p);
+              }}
+            >
+              <p>
+                They can manage courses, view student emails and approve
+                requests. Only you can change admin roles.
+              </p>
+              <label>
+                Registered email
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  autoCapitalize="none"
+                  placeholder="teacher@example.com"
+                />
+              </label>
+              <button disabled={busy} className="primary wide">
+                Add admin
+              </button>
+            </form>
+          )}
+          <Note error>{failure}</Note>
+        </Dialog>
+      )}
+    </section>
+  );
 }
 
 export default function App() {
-  const [theme,setTheme] = useState(()=>{try{return localStorage.getItem("aimers-mode")==="light"?"light":"dark";}catch{return "dark";}});
-  const [page,setPage] = useState("Home");
-  const [client,setClient] = useState(null);
-  const [user,setUser] = useState(null);
-  const [profile,setProfile] = useState(null);
-  const [status,setStatus] = useState(preview?"guest":"loading");
-  const [error,setError] = useState("");
-  const [warning,setWarning] = useState("");
-  const [retry,setRetry] = useState(0);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("aimers-mode") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+  const [page, setPage] = useState("Home");
+  const [client, setClient] = useState(null);
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [status, setStatus] = useState(preview ? "guest" : "loading");
+  const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
+  const [retry, setRetry] = useState(0);
   const current = useRef(null);
-  const authRevision=useRef(0);
-  const signedIn = !!(client && user && profile?.is_active && profile.id === user.id && status === "ready");
+  const authRevision = useRef(0);
+  const signedIn = !!(
+    client &&
+    user &&
+    profile?.is_active &&
+    profile.id === user.id &&
+    status === "ready"
+  );
   const loginArea = useRef(null);
   function go(target) {
-    setPage(target); window.scrollTo(0,0);
+    setPage(target);
+    window.scrollTo(0, 0);
   }
   function showLogin() {
     go("Home");
-    requestAnimationFrame(()=>{
-      loginArea.current?.scrollIntoView({block:"center"});
-      loginArea.current?.querySelector('input[type="email"]')?.focus({preventScroll:true});
+    requestAnimationFrame(() => {
+      loginArea.current?.scrollIntoView({ block: "center" });
+      loginArea.current
+        ?.querySelector('input[type="email"]')
+        ?.focus({ preventScroll: true });
     });
   }
-  useEffect(()=>{
-    try{localStorage.setItem("aimers-mode",theme);}catch{}
-    document.documentElement.style.colorScheme=theme;
-  },[theme]);
-  useEffect(()=>{
-    if(preview) return;
-    let alive = true, subscription;
-    const timeout = setTimeout(()=>{
-      if (alive && !current.current) {setError("Login is taking too long. Check your connection and retry."); setStatus("error");}
-    },16000);
-    import("./supabase.js").then(({supabase: db})=>{
-      if(!alive) return;
-      if(!db?.auth) throw new Error("Missing client");
-      setClient(db);
-      subscription=db.auth.onAuthStateChange((event,session)=>{
-        if(!alive) return;
-        clearTimeout(timeout);
-        authRevision.current++;
-        const u=session?.user;
-        if (!u) {
-          if(event==="SIGNED_OUT" && current.current) setWarning("This login has ended. Sign in again to continue.");
-          current.current=null;setUser(null);setProfile(null);setError("");setStatus("guest");
-          if(event==="SIGNED_OUT") setPage("Home");
-        } else if (current.current!==u.id) {
-          current.current=u.id;setUser(u);setProfile(null);setError("");setWarning("");setStatus("loading");setPage("Home");
+  useEffect(() => {
+    try {
+      localStorage.setItem("aimers-mode", theme);
+    } catch {}
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+  useEffect(() => {
+    if (preview) return;
+    let alive = true,
+      subscription;
+    const timeout = setTimeout(() => {
+      if (alive && !current.current) {
+        setError("Login is taking too long. Check your connection and retry.");
+        setStatus("error");
+      }
+    }, 16000);
+    import("./supabase.js")
+      .then(({ supabase: db }) => {
+        if (!alive) return;
+        if (!db?.auth) throw new Error("Missing client");
+        setClient(db);
+        subscription = db.auth.onAuthStateChange((event, session) => {
+          if (!alive) return;
+          clearTimeout(timeout);
+          authRevision.current++;
+          const u = session?.user;
+          if (!u) {
+            if (event === "SIGNED_OUT" && current.current)
+              setWarning("This login has ended. Sign in again to continue.");
+            current.current = null;
+            setUser(null);
+            setProfile(null);
+            setError("");
+            setStatus("guest");
+            if (event === "SIGNED_OUT") setPage("Home");
+          } else if (current.current !== u.id) {
+            current.current = u.id;
+            setUser(u);
+            setProfile(null);
+            setError("");
+            setWarning("");
+            setStatus("loading");
+            setPage("Home");
+          }
+        }).data.subscription;
+      })
+      .catch(() => {
+        if (alive) {
+          clearTimeout(timeout);
+          setStatus("error");
+          setError(
+            "Check the project URL and publishable key in src/supabase.js. Then reload.",
+          );
         }
-      }).data.subscription;
-    }).catch(()=>{
-      if(alive){clearTimeout(timeout);setStatus("error");setError("Check the project URL and publishable key in src/supabase.js. Then reload.");}
-    });
-    return ()=>{alive=false;clearTimeout(timeout);subscription?.unsubscribe();};
-  },[]);
-  useEffect(()=>{
-    if(!client || !user) return;
-    let live=true, busy=false, first=true, lastProfileCheck=0;
-    let timeout, pending=false;
-    const active=()=>live && current.current===user.id;
-    function stop(){
-      live=false;
+      });
+    return () => {
+      alive = false;
+      clearTimeout(timeout);
+      subscription?.unsubscribe();
+    };
+  }, []);
+  useEffect(() => {
+    if (!client || !user) return;
+    let live = true,
+      busy = false,
+      first = true,
+      lastProfileCheck = 0;
+    let timeout,
+      pending = false;
+    const active = () => live && current.current === user.id;
+    function stop() {
+      live = false;
       clearTimeout(timeout);
       setProfile(null);
       setPage("Home");
-      window.scrollTo(0,0);
+      window.scrollTo(0, 0);
     }
-    function pause(message){
-      if(!active()) return;
+    function pause(message) {
+      if (!active()) return;
       stop();
       setStatus("error");
       setError(message);
     }
-    async function endLogin(){
-      if(!active()) return;
+    async function endLogin() {
+      if (!active()) return;
       stop();
-      current.current=null;
-      setUser(null);setError("");setStatus("leaving");
-      setWarning("This login has ended. If you signed in on another browser or device, continue there. You can also sign in again here.");
+      current.current = null;
+      setUser(null);
+      setError("");
+      setStatus("leaving");
+      setWarning(
+        "This login has ended. If you signed in on another browser or device, continue there. You can also sign in again here.",
+      );
       // Only clear this browser's login. A global sign-out would end the new one.
-      try { await client.auth.signOut({scope:"local"}); } catch { /* Access stays closed. */ }
-      finally { if(!current.current) setStatus("guest"); }
+      try {
+        await client.auth.signOut({ scope: "local" });
+      } catch {
+        /* Access stays closed. */
+      } finally {
+        if (!current.current) setStatus("guest");
+      }
     }
-    async function verify(force=false){
-      if(!active() || (document.hidden && !first)) return;
-      if(busy){if(force)pending=true;return;}
-      busy=true;
-      const revision=authRevision.current;
-      const relevant=()=>active() && revision===authRevision.current;
-      timeout=setTimeout(()=>pause("Login check timed out. Reconnect and tap Retry."),12000);
-      try{
-        const {data:allowed,error:failure}=await client.rpc("aimers_login_current_v3");
-        if(!relevant()) return;
-        if(failure) {
-          if(failure.code==="PGRST202" || failure.code==="42883")
-            return pause("The AIMERS login update is missing. Ask the admin to run the single-login SQL setup, then tap Retry.");
-          if(failure.code==="PGRST301" || failure.code==="PGRST303") return await endLogin();
+    async function verify(force = false) {
+      if (!active() || (document.hidden && !first)) return;
+      if (busy) {
+        if (force) pending = true;
+        return;
+      }
+      busy = true;
+      const revision = authRevision.current;
+      const relevant = () => active() && revision === authRevision.current;
+      timeout = setTimeout(
+        () => pause("Login check timed out. Reconnect and tap Retry."),
+        12000,
+      );
+      try {
+        const { data: allowed, error: failure } = await client.rpc(
+          "aimers_login_current_v3",
+        );
+        if (!relevant()) return;
+        if (failure) {
+          if (failure.code === "PGRST202" || failure.code === "42883")
+            return pause(
+              "The AIMERS login update is missing. Ask the admin to run the single-login SQL setup, then tap Retry.",
+            );
+          if (failure.code === "PGRST301" || failure.code === "PGRST303")
+            return await endLogin();
           throw failure;
         }
-        if(allowed===false) return await endLogin();
-        if(allowed!==true) return pause("Could not verify this login. Check your connection and tap Retry.");
-        if(first){
-          const {data, error:e}=await client.auth.getUser();
-          if(!relevant()) return;
-          if(e || data?.user?.id!==user.id) {
-            if(e?.status===401 || e?.status===403 || e?.code==="session_not_found") return await endLogin();
+        if (allowed === false) return await endLogin();
+        if (allowed !== true)
+          return pause(
+            "Could not verify this login. Check your connection and tap Retry.",
+          );
+        if (first) {
+          const { data, error: e } = await client.auth.getUser();
+          if (!relevant()) return;
+          if (e || data?.user?.id !== user.id) {
+            if (
+              e?.status === 401 ||
+              e?.status === 403 ||
+              e?.code === "session_not_found"
+            )
+              return await endLogin();
             throw e || new Error("Check session");
           }
         }
-        if(!first && !force && Date.now()-lastProfileCheck<60000) return;
-        const {data:p,error:e}=await client.from("profiles").select("id,full_name,role,is_active").eq("id",user.id).maybeSingle();
-        if(!relevant()) return;
-        if(e) throw e;
-        if(!p){
+        if (!first && !force && Date.now() - lastProfileCheck < 60000) return;
+        const { data: p, error: e } = await client
+          .from("profiles")
+          .select("id,full_name,role,is_active")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (!relevant()) return;
+        if (e) throw e;
+        if (!p) {
           // A second browser might have signed in between the two requests.
-          const recheck=await client.rpc("aimers_login_current_v3");
-          if(!relevant()) return;
-          if(recheck.error) throw recheck.error;
-          if(recheck.data===false) return await endLogin();
+          const recheck = await client.rpc("aimers_login_current_v3");
+          if (!relevant()) return;
+          if (recheck.error) throw recheck.error;
+          if (recheck.data === false) return await endLogin();
         }
-        if(!p || !p.is_active || !["admin","student"].includes(p.role)){
-          stop();setStatus("blocked");
-          setError(!p ? "Profile missing or inaccessible. Ask your administrator to check the profile trigger and permissions." : "Account inactive. Contact AIMERS.");
+        if (!p || !p.is_active || !["admin", "student"].includes(p.role)) {
+          stop();
+          setStatus("blocked");
+          setError(
+            !p
+              ? "Profile missing or inaccessible. Ask your administrator to check the profile trigger and permissions."
+              : "Account inactive. Contact AIMERS.",
+          );
           return;
         }
-        lastProfileCheck=Date.now();
-        setError("");setProfile(p);setStatus("ready");
-        if(first){setPage("Dashboard");window.scrollTo(0,0);first=false;}
-      }catch(e){
-        if(relevant()) pause(e?.code==="42501" ? "Login permission check failed. Ask your administrator to check the AIMERS setup." :
-          "We couldn't verify this login. Check your internet and tap Retry.");
-      }finally{
+        lastProfileCheck = Date.now();
+        setError("");
+        setProfile(p);
+        setStatus("ready");
+        if (first) {
+          setPage("Dashboard");
+          window.scrollTo(0, 0);
+          first = false;
+        }
+      } catch (e) {
+        if (relevant())
+          pause(
+            e?.code === "42501"
+              ? "Login permission check failed. Ask your administrator to check the AIMERS setup."
+              : "We couldn't verify this login. Check your internet and tap Retry.",
+          );
+      } finally {
         clearTimeout(timeout);
-        busy=false;
-        if(active() && (pending || revision!==authRevision.current)){
-          pending=false;
-          setTimeout(()=>verify(true),0);
+        busy = false;
+        if (active() && (pending || revision !== authRevision.current)) {
+          pending = false;
+          setTimeout(() => verify(true), 0);
         }
       }
     }
-    function onFocus(){if(!document.hidden)verify(true);}
-    function offline(){pause("You are offline. Reconnect and tap Retry to continue.");}
+    function onFocus() {
+      if (!document.hidden) verify(true);
+    }
+    function offline() {
+      pause("You are offline. Reconnect and tap Retry to continue.");
+    }
     verify();
-    const timer=setInterval(()=>verify(),10000);
-    window.addEventListener("focus",onFocus);
-    window.addEventListener("pageshow",onFocus);
-    window.addEventListener("offline",offline);
-    document.addEventListener("visibilitychange",onFocus);
-    return ()=>{
-      live=false;clearTimeout(timeout);clearInterval(timer);
-      window.removeEventListener("focus",onFocus);
-      window.removeEventListener("pageshow",onFocus);
-      window.removeEventListener("offline",offline);
-      document.removeEventListener("visibilitychange",onFocus);
+    const timer = setInterval(() => verify(), 10000);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onFocus);
+    window.addEventListener("offline", offline);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      live = false;
+      clearTimeout(timeout);
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onFocus);
+      window.removeEventListener("offline", offline);
+      document.removeEventListener("visibilitychange", onFocus);
     };
-  },[client,user,retry]);
+  }, [client, user, retry]);
 
   async function signOut() {
     if (!client) return;
-    current.current=null;setUser(null);setProfile(null);setStatus("leaving");setError("");go("Home");
+    current.current = null;
+    setUser(null);
+    setProfile(null);
+    setStatus("leaving");
+    setError("");
+    go("Home");
     try {
-      const {error:e}=await client.auth.signOut({scope:"local"});
-      if(e) throw e;
+      const { error: e } = await client.auth.signOut({ scope: "local" });
+      if (e) throw e;
       setStatus("guest");
-    } catch {setStatus("guest");setWarning("Sign-out could not be confirmed. Check your connection, then reload to confirm you are signed out.");}
+    } catch {
+      setStatus("guest");
+      setWarning(
+        "Sign-out could not be confirmed. Check your connection, then reload to confirm you are signed out.",
+      );
+    }
   }
-  function tryAgain(){
-    if(!user){window.location.reload();return;}
-    setStatus("loading");setError("");setRetry(n=>n+1);
+  function tryAgain() {
+    if (!user) {
+      window.location.reload();
+      return;
+    }
+    setStatus("loading");
+    setError("");
+    setRetry((n) => n + 1);
   }
-  return <div className="am" data-mode={theme}>
-    <style>{css}</style>
-    <header className="amnav"><div className="wrap bar">
-      <button className="logo" onClick={()=>go("Home")} aria-label="AIMERS home"><Wordmark/></button>
-      <nav>{["Home","Courses","Practice",...(signedIn?["Dashboard"]:[])].map(n=>
-        <button key={n} aria-current={page===n?"page":undefined} onClick={()=>go(n)}>{n}</button>)}
-      </nav>
-      <div className="row actions">
-        <button className="quiet mode" onClick={()=>setTheme(theme==="light"?"dark":"light")}>{theme==="light"?"☾ Dark":"☼ Light"}</button>
-        {signedIn ? <button className="primary" onClick={()=>go("Dashboard")}>{profile.role==="admin"?"Admin":"My courses"}</button>
-        : !preview && <button className="primary" onClick={showLogin}>Sign in</button>}
-      </div>
-    </div></header>
-    <main className="wrap content">
-      <Note error>{warning}</Note>
-      {page==="Home" && <div className="welcome">
-        <section><small>School &nbsp; / &nbsp; Competitive exams</small>
-          <h1>Learn better.<br/><em>Achieve more.</em></h1>
-          <p>Find your course, work through each chapter and keep track of the lessons you finish.</p>
-          <div className="row">
-            <button className="primary" onClick={()=>go("Courses")}>Explore courses →</button>
-            <button className="quiet" onClick={()=>go("Practice")}>Try a quiz</button>
+  return (
+    <div className="am" data-mode={theme}>
+      <style>{css}</style>
+      <header className="amnav">
+        <div className="wrap bar">
+          <button
+            className="logo"
+            onClick={() => go("Home")}
+            aria-label="AIMERS home"
+          >
+            <Wordmark />
+          </button>
+          <nav>
+            {[
+              "Home",
+              "Courses",
+              "Practice",
+              ...(signedIn ? ["Dashboard"] : []),
+            ].map((n) => (
+              <button
+                key={n}
+                aria-current={page === n ? "page" : undefined}
+                onClick={() => go(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </nav>
+          <div className="row actions">
+            <button
+              className="quiet mode"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            >
+              {theme === "light" ? "☾ Dark" : "☼ Light"}
+            </button>
+            {signedIn ? (
+              <button className="primary" onClick={() => go("Dashboard")}>
+                {profile.role === "admin" ? "Admin" : "My courses"}
+              </button>
+            ) : (
+              !preview && (
+                <button className="primary" onClick={showLogin}>
+                  Sign in / Register
+                </button>
+              )
+            )}
           </div>
-          <Orbit/>
-        </section>
-        <div ref={loginArea}>{signedIn ? <div className="box login">
-          <small>Signed in</small><h2>{profile.role==="admin"?"Academy admin":"My learning"}</h2>
-          <p>{user.email}</p><button className="primary" onClick={()=>go("Dashboard")}>Open dashboard →</button>
-          <button className="link" onClick={signOut}>Sign out</button>
-        </div> : <Login client={client} status={status} error={error} user={user} retry={tryAgain} go={go} signOut={signOut}/>}</div>
-      </div>}
-      {page==="Practice" && <Practice/>}
-      {page==="Courses" && <Catalogue go={go} signedIn={signedIn}/>}
-      {page==="Dashboard" && signedIn && <Dashboard key={user.id+profile.role} db={client} user={user} profile={profile} go={go} signOut={signOut}/>}
-    </main>
-    <footer className="wrap spread"><span>© {new Date().getFullYear()} AIMERS</span><span>Learn · Practice · Achieve</span></footer>
-  </div>;
+        </div>
+      </header>
+      <main className="wrap content">
+        <Note error>{warning}</Note>
+        {page === "Home" && (
+          <div className="welcome">
+            <section>
+              <small>School &nbsp; / &nbsp; Competitive exams</small>
+              <h1>
+                Learn better.
+                <br />
+                <em>Achieve more.</em>
+              </h1>
+              <p>
+                Find your course, work through each chapter and keep track of
+                the lessons you finish.
+              </p>
+              <div className="row">
+                <button className="primary" onClick={() => go("Courses")}>
+                  Explore courses →
+                </button>
+                <button className="quiet" onClick={() => go("Practice")}>
+                  Try a quiz
+                </button>
+              </div>
+              <Orbit />
+            </section>
+            <div ref={loginArea}>
+              {signedIn ? (
+                <div className="box login">
+                  <small>Signed in</small>
+                  <h2>
+                    {profile.role === "admin" ? "Academy admin" : "My learning"}
+                  </h2>
+                  <p>{user.email}</p>
+                  <button className="primary" onClick={() => go("Dashboard")}>
+                    Open dashboard →
+                  </button>
+                  <button className="link" onClick={signOut}>
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <Login
+                  client={client}
+                  status={status}
+                  error={error}
+                  user={user}
+                  retry={tryAgain}
+                  go={go}
+                  signOut={signOut}
+                />
+              )}
+            </div>
+          </div>
+        )}
+        {page === "Practice" && <Practice />}
+        {page === "Courses" && !signedIn && (
+          <Catalogue {...{ go, signedIn, client, showLogin }} />
+        )}
+        {(page === "Dashboard" || page === "Courses") && signedIn && (
+          <Dashboard
+            key={page + user.id + profile.role}
+            browse={page === "Courses"}
+            db={client}
+            user={user}
+            profile={profile}
+            go={go}
+            signOut={signOut}
+          />
+        )}
+      </main>
+      <footer className="wrap spread">
+        <span>© {new Date().getFullYear()} AIMERS</span>
+        <span>Learn · Practice · Achieve</span>
+      </footer>
+    </div>
+  );
 }
 
 const css = `
@@ -988,4 +3427,91 @@ body{margin:0}
  .am .amFilters .row{width:100%}
  .am .amFilters button{flex:1}
 }
+.am .v5 {padding:3px 0 25px}
+.am .v5 h1{font-size:clamp(31px,4.6vw,50px);margin:8px 0 0;letter-spacing:-.05em;line-height:1.1}
+.am .v5 h2{font-size:23px;letter-spacing:-.035em;margin:0}
+.am .v5 .vtop small{letter-spacing:.12em;font-size:11px}
+.am .v5 button,.am .v5 .link,.am .v5 .quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.am .vmetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:32px 0 20px}
+.am .vmetrics button{background:var(--card);text-align:left;border:1px solid var(--edge);padding:20px 21px;display:block;border-radius:16px}
+.am .vmetrics button:hover{border-color:var(--hi)}
+.am .vmetrics span{color:var(--dim);display:flex;justify-content:space-between;font-weight:500;align-items:center;gap:5px;font-size:14px}
+.am .vmetrics svg{flex-shrink:0;color:var(--hi)}
+.am .vmetrics strong{display:block;font-size:34px;font-weight:750;letter-spacing:-.04em;margin:10px 0 0}
+.am .vmetrics button:first-child{color:var(--accentText);background:var(--accent);border-color:var(--accent)}
+.am .vmetrics button:first-child :is(span,svg){color:var(--accentText)}
+.am .vtabs{display:flex;flex-wrap:wrap;gap:2px 24px;margin:24px 0;border-bottom:1px solid var(--edge)}
+.am .vtabs button{border-radius:0;border-bottom:2px solid transparent;color:var(--dim);padding:6px 0 12px;white-space:nowrap}
+.am .vtabs button[aria-pressed=true]{color:var(--hi);border-color:currentColor}
+.am .vtabs button span{font-size:11px;border-radius:5px;background:var(--accent);color:var(--accentText);padding:3px 6px}
+.am .vbar{margin:29px 0 18px;gap:13px}
+.am .vbar :is(input,select){border-radius:10px;min-height:44px;height:44px;font-size:14px;background:var(--card);margin:0;width:auto;padding:10px 13px}
+.am .vsearch{position:relative;flex:1;min-width:142px}
+.am .vsearch svg{position:absolute;top:13px;left:13px;color:var(--dim)}
+.am .vsearch input{padding-left:39px;width:100%}
+.am .vsub,.am .v5 p.vsub{color:var(--dim);font-size:13px;margin:4px 0 0;line-height:1.5}
+.am .vlist{border:1px solid var(--edge);border-radius:17px;background:var(--card);overflow:hidden}
+.am .vline{padding:21px 24px;display:grid;grid-template-columns:1.25fr 1fr auto;align-items:center;font-size:15px;gap:22px}
+.am .vline+.vline{border-top:1px solid var(--edge)}
+.am .vline .row{justify-content:flex-end;gap:10px}
+.am .vline button{padding:10px 14px}
+.am .vperson{display:flex;gap:14px;align-items:center;min-width:0}
+.am .vperson>span,.am .tilemark{width:42px;height:42px;font-size:17px;font-weight:650;flex-shrink:0;display:grid;place-items:center;color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,var(--card));border-radius:50%}
+.am .tilemark{border-radius:12px}
+.am .vline:nth-child(3n+2) .vperson>span{background:#d3e6fa;color:#254264}
+.am .vline:nth-child(3n) .vperson>span{background:#efe0ff;color:#60388e}
+.am .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:17px;margin-top:19px}
+.am .vgrid article{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.am .vgrid .spread{width:100%}
+.am .v5 .desc{font-size:15px;white-space:pre-wrap;max-height:210px;overflow:auto;margin:0;flex:1}
+.am .vgrid h3{font-size:22px;letter-spacing:-.025em;line-height:1.25}
+.am .vbtns{gap:7px 11px}
+.am .vbadge{display:inline-flex;align-items:center;width:fit-content;border:1px solid var(--edge);background:var(--bg);font-size:12px;line-height:1.5;font-weight:600;padding:4px 11px;border-radius:26px;color:var(--dim);text-transform:capitalize}
+.am .vbadge.good{color:var(--hi)}.am .vbadge.wait{color:#855200;background:#ffefbc}
+.am .v5 .vempty{text-align:center;padding:58px 15px;color:var(--dim);margin:auto}
+.am .v5 .vempty p{font-size:15px;margin:10px auto}
+.am .vdialog{box-sizing:border-box;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:22px;width:min(480px,94vw);max-height:90dvh;margin:auto;padding:26px}
+.am .vdialog::backdrop{background:#040910a8;backdrop-filter:blur(4px)}
+.am .vdialog label{margin-top:15px}
+.am .vdialog p{font-size:15px;margin:14px 0 0}
+.am .v5 .wide{margin-top:21px;width:100%}
+.am .shortcuts{margin-top:12px;gap:6px}
+.am .shortcuts button{padding:9px 11px;min-height:36px;font-size:12px}
+.am .amContents.flat{grid-template-columns:minmax(0,1fr)}
+.am .amContents.flat aside{display:none}
+.am .amItem h4{margin:0}
+.am .amViewer video{width:100%;max-height:68vh;background:#000}
+.am .amEditor iframe.amClipFrame,.am .amViewer iframe.amClipFrame{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;border:0;background:#070a0d;margin:16px 0}
+.am .amClipFoot{margin-top:16px}
+.am .amItem .row{flex-wrap:wrap;max-width:100%}
+.am .vtop>div:first-child{min-width:0}
+@media(max-width:960px){
+.am .vmetrics{gap:9px}
+.am .vmetrics button{padding:16px}
+.am .vtabs{gap:2px 16px}
+.am .vline{padding:18px;gap:14px}
+.am .vline button{padding:10px}
+}
+@media(max-width:760px){
+.am .vmetrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:19px}
+.am .vmetrics strong{font-size:27px}
+.am .vmetrics span{font-size:12px}
+.am .vline{grid-template-columns:1fr;gap:14px;padding:20px}
+.am .vline .row{justify-content:flex-start}
+.am .vbar>.row{width:100%;gap:8px}
+.am .vbar select{max-width:45%}
+.am .vbar{margin-top:18px}
+.am .v5 .vtabs button{font-size:13px}
+.am .v5 .vtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px}
+.am .v5 .vtabs button{justify-content:flex-start;gap:5px}
+.am .vtabs button span{display:none}
+.am .vtop .row{gap:8px}
+.am .vtop .row button{padding:11px}
+.am .v5 .vdialog{padding:19px}
+.am .v5 button{font-size:14px}
+.am .v5 .vsearch input,.am .vbar select{font-size:16px}
+}
+@media(max-width:420px){.am .v5 .vtabs svg{display:none}.am .vmetrics button{padding:12px}.am .vmetrics span svg{width:14px}}
+
+
 `;
